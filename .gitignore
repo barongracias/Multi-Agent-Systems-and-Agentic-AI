@@ -1,0 +1,12 @@
+# virtual environment
+venv/
+
+# report for now
+report/
+
+# Markdown files
+agents/
+
+# External repository checkouts
+external/tpu-2026/
+external/cmbagent_lg/
