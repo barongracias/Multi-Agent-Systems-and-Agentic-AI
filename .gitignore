@@ -10,3 +10,4 @@ agents/
 # External repository checkouts
 external/tpu-2026/
 external/cmbagent_lg/
+external/tunix/

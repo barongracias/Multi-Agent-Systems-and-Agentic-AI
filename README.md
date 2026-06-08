@@ -11,8 +11,8 @@ This repository is for the Multi-Agent Systems and Agentic AI practical examinat
 
 - `agentic_coursework.pdf`: assignment brief and source of truth for requirements.
 - `report/`: LaTeX report source and generated PDF. This is currently ignored by the root `.gitignore` while the report is being drafted.
-- `external/`: ignored local checkouts of external sources. Current local checkouts are `tpu-2026` on `main` and `cmbagent_lg` on `adaptive-planning`.
-- `experiments/`: run metadata, comparison notes, and controlled experiment manifests.
+- `external/`: ignored local checkouts of external sources. Current local checkouts are `tpu-2026` on `main`, `cmbagent_lg` on `adaptive-planning`, and `tunix` at the inspected git HEAD used for Tunix source references.
+- `experiments/`: run metadata, runbooks, comparison notes, controlled experiment manifests, and evidence plans.
 - `logs/`: training, evaluation, and W&B/TensorBoard/JSONL logs or links to accessible logs.
 - `results/`: processed run artefacts, figures, and tables used by the report.
 - `data/`: local data/cache notes only; avoid committing large downloaded datasets unless required.
