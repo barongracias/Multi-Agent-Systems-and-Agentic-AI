@@ -1,0 +1,13 @@
+row,method,k,exact_n,denominator,acc_pct,wilson_lo_pct,wilson_hi_pct
+Base,base,-,31,64,48.4,36.6,60.4
+Baron R1 GRPO K2 best,GRPO,2,24,64,37.5,26.7,49.7
+Baron R1 GRPO K2 final,GRPO,2,12,64,18.8,11.1,30.0
+Baron R3 RLOO K2 best,RLOO,2,6,64,9.4,4.4,19.0
+Baron R3 RLOO K2 final,RLOO,2,1,64,1.6,0.3,8.3
+Harvey RLOO K2 best,RLOO,2,30,64,46.9,35.2,58.9
+Harvey RLOO K2 final,RLOO,2,1,64,1.6,0.3,8.3
+Baron R5 GRPO K8 best,GRPO,8,35,64,54.7,42.6,66.3
+Baron R5 GRPO K8 final,GRPO,8,32,64,50.0,38.1,61.9
+Harvey RLOO K8 best,RLOO,8,35,64,54.7,42.6,66.3
+Harvey RLOO K8 final,RLOO,8,26,64,40.6,29.5,52.9
+Fred R8 hardmed K8 final,GRPO-hm,8,30,64,46.9,35.2,58.9

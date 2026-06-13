@@ -1,0 +1,13 @@
+owner,run,method,k,seed,checkpoint_type,step,exact_n,partial_n,format_n,empty_n,denominator,source,use
+Baron,base_greedy_seed0,base,,0,base,,31,31,1,0,64,evidence_baron_20260612.md; team_experiment_register_20260613.md,internal base reference
+Baron,R1-grpo-full-s0,GRPO,2,0,best_retained,2000,24,26,28,0,64,evidence_baron_20260612.md; team_experiment_register_20260613.md,K2 GRPO negative/best
+Baron,R1-grpo-full-s0,GRPO,2,0,final,3364,12,12,23,0,64,evidence_baron_20260612.md; team_experiment_register_20260613.md,K2 GRPO final degradation
+Baron,R3-rloo-full-s0,RLOO,2,0,best_retained,2500,6,7,16,45,64,evidence_baron_20260612.md; team_experiment_register_20260613.md,K2 RLOO collapse/best
+Baron,R3-rloo-full-s0,RLOO,2,0,final,3364,1,1,5,58,64,evidence_baron_20260612.md; team_experiment_register_20260613.md,K2 RLOO final empty collapse
+Harvey,R7-rloo-k2-det-harvey-full-s0,RLOO,2,0,best_retained,500,30,31,53,0,64,evidence_harvey_20260612.md; team_experiment_register_20260613.md,deterministic RLOO K2 early checkpoint
+Harvey,R7-rloo-k2-det-harvey-full-s0,RLOO,2,0,final,3364,1,1,5,58,64,evidence_harvey_20260612.md; team_experiment_register_20260613.md,deterministic RLOO K2 final collapse
+Baron,R5-grpo-k8-full-s0,GRPO,8,0,best_retained,3250,35,36,55,0,64,evidence_baron_20260612.md; team_experiment_register_20260613.md,main positive internal GRPO K8 result
+Baron,R5-grpo-k8-full-s0,GRPO,8,0,final,3364,32,33,56,0,64,evidence_baron_20260612.md; team_experiment_register_20260613.md,conservative GRPO K8 final point
+Harvey,R7-rloo-k8-det-harvey-full-s0,RLOO,8,0,best_retained,2000,35,36,58,0,64,evidence_harvey_20260612.md; team_experiment_register_20260613.md,RLOO K8 stabilised best checkpoint
+Harvey,R7-rloo-k8-det-harvey-full-s0,RLOO,8,0,final,3364,26,29,54,0,64,evidence_harvey_20260612.md; team_experiment_register_20260613.md,RLOO K8 final degradation
+Fred,R8-hard-medium-grpo-k8,GRPO hard-medium,8,0,final,3452,30,32,60,0,64,evidence_fred_20260612.md; team_experiment_register_20260613.md,hard-medium curriculum negative/inconclusive
