@@ -1,10 +1,10 @@
 # virtual environment
 venv/
 
-# report for now
-report/
+# macOS metadata
+.DS_Store
 
-# Markdown files
+# local workflow notes
 agents/
 
 # External repository checkouts
@@ -12,4 +12,5 @@ external/tpu-2026/
 external/cmbagent_lg/
 external/tunix/
 
+# secrets
 .env

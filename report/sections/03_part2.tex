@@ -1,0 +1,130 @@
+\section{Part II: Adaptive Planning in \texorpdfstring{\code{cmbagent\_lg}}{cmbagent\_lg}}
+
+\paragraph{Studied source.}
+The implementation studied is the frozen \code{adaptive-planning} branch of \code{cmbagent\_lg}, commit
+\href{https://github.com/borisbolliet/cmbagent_lg/tree/d7d0592a714e4cc01c97f1b77afdd57a208b18db}{\code{d7d0592a714e4cc01c97f1b77afdd57a208b18db}}.
+The implementation files are in \code{cmbagent\_lg/adaptive\_planning/}: \code{graph.py}, \code{nodes.py}, \code{state.py}, \code{schemas.py}, and \code{prompts.py}.
+
+\subsection{II.1 Workflow Diagram}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[
+    >=Stealth, font=\small,
+    node distance=9mm and 18mm,
+    proc/.style={rectangle, rounded corners=2pt, draw=blue!55, fill=blue!8,
+                 align=center, inner sep=3pt, minimum height=9mm, text width=34mm,
+                 font=\footnotesize},
+    term/.style={rounded rectangle, draw=black!70, fill=black!10,
+                 align=center, inner sep=2pt, minimum width=13mm},
+    dec/.style={diamond, draw=orange!80!black, fill=orange!15, aspect=2.2,
+                align=center, inner sep=1pt, text width=22mm, font=\scriptsize},
+    ctx/.style={rectangle, rounded corners=2pt, draw=black!45, dashed, fill=black!4,
+                align=center, inner sep=3pt, text width=64mm, font=\footnotesize},
+    state/.style={rectangle, draw=teal!55, fill=teal!6, align=left,
+                  inner sep=5pt, text width=0.86\linewidth, font=\scriptsize},
+    lbl/.style={font=\scriptsize, align=center, inner sep=1.5pt, fill=white},
+    flow/.style={->, semithick, draw=black!78},
+  ]
+  % ---- nodes (main vertical control-flow column; verified graph.py:31-50) ----
+  \node[term] (start) {START};
+  \node[proc, below=of start] (exec)
+    {\textbf{\code{execute\_step}}\\run current step;\\append summary \& outcome;\\%
+     advance \code{step\_index}\\%
+     {\itshape\scriptsize(= \code{run\_step}; invokes \code{self\_debug}/\code{researcher} sub-graphs)}};
+  \node[proc, below=of exec] (review)
+    {\textbf{\code{adaptive\_review}}\\LLM verdict on the\\remaining (unrun) steps};
+  \node[dec, below=of review] (r1) {\code{route\_}\\\code{after\_review}};
+  \node[proc, below=13mm of r1] (replan)
+    {\textbf{\code{replan\_tail}}\\propose a revised tail\\(unrun steps only)};
+  \node[proc, below=of replan] (merge)
+    {\textbf{\code{merge\_plan}}\\\code{completed\_prefix}\\${}+{}$\,\code{new\_tail}};
+  \node[dec, below=of merge] (r2) {\code{route\_}\\\code{after\_merge}};
+  % ---- context (NOT a node) and terminal ----
+  \node[ctx, above=10mm of start] (up)
+    {\textbf{Upstream context: not a node of this graph.}\\
+     Separate compiled graph \code{cmbagent\_lg.planning}
+     (\code{planner} $\leftrightarrow$ \code{plan\_reviewer}) emits the initial \emph{Plan}.};
+  \node[term, left=22mm of merge] (end) {END};
+  % ---- edges ----
+  \draw[flow, dashed] (up) -- node[lbl,right]{initial \emph{Plan}} (start);
+  \draw[flow] (start) -- (exec);
+  \draw[flow] (exec)  -- node[lbl,right]{\itshape unconditional} (review);
+  \draw[flow] (review) -- (r1);
+  \draw[flow] (r1) -- node[lbl,right,pos=0.55]{\textbf{3)} \code{needs\_adaptation}} (replan);
+  \draw[flow] (replan) -- (merge);
+  \draw[flow] (merge)  -- (r2);
+  % halt branches -> END (ordered checks 1 & 2, BEFORE adaptation; nodes.py:143-146)
+  \draw[flow] (r1.west) -| node[lbl,pos=0.30,above]
+      {\textbf{1)} not \code{fulfilled}\\\textbf{2)} plan exhausted\\%
+       {\scriptsize(\code{step\_index}$>$\code{len(plan)})}} (end.north);
+  \draw[flow] (r2.west) -| node[lbl,pos=0.30,below]
+      {no steps remain\\{\scriptsize(\code{step\_index}$>$\code{len(plan)})}} (end.south);
+  % loop-backs -> execute_step (labels on the short exit stub; offsets clear the column)
+  \draw[flow] (r1.east) -- node[lbl,above]{\textbf{4)} else:\\next step} ++(2.0,0)
+      |- (exec.east);
+  \draw[flow] (r2.east) -- node[lbl,below]{else:\\continue} ++(3.2,0)
+      |- (exec.south east);
+  % ---- full state + conventions legend ----
+  \node[state, below=14mm of r2.south] (st)
+    {\textbf{Graph state \code{AdaptivePlanState}:} read/written by every node:
+     \code{plan} (completed prefix fixed, tail mutable), \code{work\_dir}, \code{step\_index},
+     \code{step\_summaries}, \code{step\_outcomes} (holds \code{fulfilled}),
+     \code{adaptive\_review} (gates \code{route\_after\_review}), \code{new\_tail},
+     \code{adaptive\_history}, \code{node\_elapsed\_s}.\\[3pt]
+     \emph{Conventions:} solid arrow $=$ control flow;\quad dashed $=$ upstream context\,/\,data;%
+     \quad $\Diamond$ $=$ conditional router (branches evaluated in priority order $1\!\to\!4$).};
+  \end{tikzpicture}
+  \caption{Adaptive-planning workflow in the studied \code{cmbagent\_lg} commit
+    (\code{adaptive\_planning/graph.py}, \code{nodes.py}). Blue: nodes; orange:
+    conditional routers (\code{route\_after\_review}, \code{route\_after\_merge});
+    the completed prefix is held fixed and only the unrun tail is rewritten.}
+  \label{fig:adaptive-planning-workflow}
+\end{figure}
+
+\begingroup\sloppy
+% Part II facts are from external/cmbagent_lg @ d7d0592 (adaptive_planning/).
+% The critique is framed against the lecturer's intended design: a decision agent
+% ("revise the tail or not?") plus a propose-critique pair. Part II is capped at
+% 2 pages EXCLUDING the diagram.
+
+\paragraph{Walkthrough.}
+The upstream planning loop (\code{cmbagent\_lg.planning}) supplies the initial \emph{Plan}; the adaptive source (\code{adaptive\_planning/graph.py}, \code{nodes.py}), shown in Figure~\ref{fig:adaptive-planning-workflow}, then executes it step by step. \code{execute\_step} (deep-research's \code{run\_step}, reused) runs the current step, appends its summary and outcome, and advances \code{step\_index} (\code{nodes.py:45}). After every step \code{adaptive\_review} asks an LLM whether the not-yet-run tail should be rewritten in light of the latest result, returning \code{AdaptiveReview(needs\_adaptation, recommendations)} (\code{nodes.py:51--77}). \code{route\_after\_review} (\code{nodes.py:140}) then halts to \code{END} if the last step was not \code{fulfilled} or the plan is exhausted; otherwise it goes to \code{replan\_tail} when \code{needs\_adaptation}, else back to \code{execute\_step}. \code{replan\_tail} asks the planner for a replacement tail (\code{nodes.py:83--110}); \code{merge\_plan} splices the fixed \code{completed\_prefix} with the \code{new\_tail} and logs the revision in \code{adaptive\_history} (\code{nodes.py:116--134}); \code{route\_after\_merge} resumes execution or ends if nothing remains. Only the unrun tail can change; the completed prefix and its outputs are immutable.
+Termination is enforced by two mechanisms: \code{step\_index} strictly increases at every executed step, and both routers return \code{END} once it exceeds the plan length or a step is not \code{fulfilled}. The guarantee is only per merged plan, however; nothing bounds how often or how much a revision may lengthen the tail, so a non-terminating run is possible in principle (P4 below).
+The intended design is therefore conservative adaptation. Completed work is kept fixed, the remaining plan is checked against the latest evidence, and only the future tail is rewritten. This is appropriate for long-running research agents because it avoids discarding expensive completed work while still letting the plan respond to new information.
+
+\subsection{II.2 Problems}
+
+Each problem is argued from the source and against the intended design: a decision agent plus a propose-critique pair. The splice itself is sound. \code{merge\_plan} preserves the executed prefix structurally and leaves \code{step\_index}, so execution resumes at the first new-tail step (\code{nodes.py:121--125}). The issues are in the control loop around it.
+
+\paragraph{P1: Adaptation proposes without critiquing.}
+The \emph{initial} plan is built by a propose-critique loop, \code{planner} $\leftrightarrow$ \code{plan\_reviewer} over \code{num\_rounds} (\code{planning/graph.py}, "Compiled propose-critique graph"). The \emph{adaptive} revision reuses only the planner (\code{replan\_tail}, \code{nodes.py:99--110}) and \code{merge\_plan} splices the result unreviewed (\code{nodes.py:116--125}); the mid-run edits are the one part of the system with no quality gate.
+The consequence is that a high-risk plan edit, a mid-run rewrite after partial execution, receives less scrutiny than the initial plan. An unreviewed tail can drop a still-needed check, duplicate work, or introduce steps inconsistent with the completed prefix. The merge accepts it structurally as long as a tail object is returned.
+
+\paragraph{P2: A failed step halts instead of adapting.}
+\code{route\_after\_review} returns \code{END} when the last outcome is not \code{fulfilled} (\code{nodes.py:143--144}), \emph{before} \code{needs\_adaptation} is consulted. Adaptation fires only after \emph{successful} steps; a recoverable failure, which most warrants replanning, aborts the run.
+This inverts the main reason to add adaptive planning. Recoverable failures are exactly when a closed-loop planner should repair the future plan. In the current order, one transient tool failure or partially fulfilled step can terminate an otherwise useful run before the replanner can use the failure information.
+
+\paragraph{P3: Unconstrained replan: silent truncation, no step budget.}
+The adaptive replanner prompt never passes \code{maximum\_number\_of\_steps\_in\_plan}, which the \emph{upstream} planner/reviewer enforce (\code{planner.yaml:26}, \code{plan\_reviewer.yaml:43}); routing keys only on \code{needs\_adaptation} (\code{nodes.py:148}), so a \code{True} verdict with empty \code{recommendations} still triggers a free rewrite (\code{prompts.py:52}). Worse, an empty \code{new\_tail} leaves \code{step\_index > len(plan)}, so \code{route\_after\_merge} returns \code{END} (\code{nodes.py:155--157}): remaining work is silently dropped and the graph reaches \code{END} without distinguishing successful completion from truncation.
+This creates both over-adaptation and under-reporting risks. With no step budget or recommendation validation, the replanner can churn the tail or return an oversized plan. With an empty tail, the router can reach \code{END} without an explicit truncation flag. For an autonomous research workflow, this makes success/failure accounting ambiguous.
+
+\paragraph{P4: The control loop is myopic, unbudgeted, and wastefully unconditional.}
+The gate is a single LLM boolean \code{needs\_adaptation} (\code{schemas.py}; \code{nodes.py:147--149}) with no objective acceptance criterion (only a soft prompt, \code{prompts.py:18--20}). It is \emph{myopic}: the reviewer sees only the last step (\code{prompts.py:24--34}) while the replanner sees \emph{all} completed summaries (\code{nodes.py:94}); \emph{unbudgeted}: \code{adaptive\_history} is recorded but never read (\code{nodes.py:127--134}), unlike caps elsewhere (\code{context.py:34,76}); and \emph{unconditional}: the reviewer runs after every step (\code{graph.py:38}), so its verdict is discarded after a final/failed step, and on the unsupported-agent path it reads a \emph{desynced} summary/outcome (\code{step\_outcomes} appended without \code{step\_summaries}, \code{deep\_research/nodes.py:199--202}).
+The loop can therefore spend latency on reviews whose verdicts are ignored, repeatedly adapt without a revision budget, and make decisions from stale or asymmetric context. The unsupported-agent desynchronisation is an edge case, but it illustrates why a single boolean adaptive gate is brittle.
+
+\subsection{II.3 Proposed Improvements}
+
+\paragraph{For P1: critique before merge.}
+Insert a \code{critique\_tail} node between \code{replan\_tail} and \code{merge\_plan} that reuses the existing \code{plan\_reviewer}, looping propose$\leftrightarrow$critique a bounded number of rounds. Restores the propose-critique pair for adaptive edits. Trade-off: extra LLM call(s) per revision; cap the rounds to bound an over-conservative critic.
+
+\paragraph{For P2: let failure drive adaptation.}
+Route a non-\code{fulfilled} outcome to \code{replan\_tail} (or a dedicated repair node), passing the failure reason as a recommendation, instead of \code{END}. Trade-off: thrashing on an unrecoverable step; pair with a bounded failure-retry/abort budget.
+
+\paragraph{For P3: constrain and validate the replan.}
+Pass \code{maximum\_number\_of\_steps\_in\_plan} into the replanner prompt; validate \code{new\_tail} (require non-empty \code{recommendations} when adapting; treat an empty tail as an explicit \code{task\_complete} verdict, not a silent \code{END}). Trade-off: extra validation; risk of rejecting a legitimately empty tail; handle with a completion flag.
+
+\paragraph{For P4: guard, symmetrise, budget, gate.}
+Give the reviewer the same completed-history context as the replanner; replace the bare boolean with a structured acceptance signal that cites which remaining step is invalidated; read \code{adaptive\_history} to cap revisions; skip the review after failed or exhausted steps; and fix the summary/outcome desync. Trade-offs: larger prompts/cost; an over-tight budget/trigger can suppress a genuinely needed late revision.
+Together these changes make the adaptive loop closer to the intended propose-critique-control pattern. Revisions are reviewed before being merged, failures become repair signals rather than terminal states, replans are bounded and validated, and repeated adaptation is made auditable. The trade-off is extra latency and more rejection cases, so the practical design should expose explicit budgets and completion/failure states rather than relying on implicit router fall-throughs.
+\endgroup

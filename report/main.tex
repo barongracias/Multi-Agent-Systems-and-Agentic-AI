@@ -1,0 +1,79 @@
+\documentclass[11pt,a4paper]{article}
+
+% Submission format from the coursework PDF:
+% A4 paper, 11 pt body font, single column, margins at least 2 cm,
+% and single line spacing. Do not reduce these settings to evade page limits.
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, shapes.misc, calc}
+\pgfplotsset{compat=1.18}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\singlespacing
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Multi-Agent Systems and Agentic AI Practical Examination Report},
+  pdfauthor={Baron Gracias}
+}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{2em}
+
+% Allow floats to share a page with text rather than forcing float-only pages.
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+
+\title{Multi-Agent Systems and Agentic AI Practical Examination}
+\author{Baron Gracias}
+\date{}
+
+\begin{document}
+
+\pagenumbering{gobble}
+\input{sections/00_title}
+\clearpage
+\pagenumbering{arabic}
+
+% Part I sections I.1--I.3 are limited to at most 3 pages, excluding
+% references and appendix.
+\input{sections/01_part1_practical}
+
+\clearpage
+
+% Section I.4 must be typeset in LaTeX. There is no page limit, but answers
+% must be clear and concise.
+\input{sections/02_part1_theory}
+
+\clearpage
+
+% Part II is limited to at most 2 pages, excluding the workflow diagram.
+\input{sections/03_part2}
+
+\clearpage
+\appendix
+\input{sections/04_appendix}
+
+% Add references here once citations are present. References do not count
+% towards the page limits, and every report URL must be clickable.
+% \bibliographystyle{plain}
+% \bibliography{references}
+
+\end{document}

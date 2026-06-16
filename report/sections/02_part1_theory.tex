@@ -1,0 +1,361 @@
+\section{Part I: GRPO Theory}
+
+% Number equations that are referenced later.
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\1}{\mathbf{1}}
+
+\subsection{Question 1: Variance Structure of the Group-Normalised Estimator}
+
+For a fixed prompt \(q\) and fixed responses \(a_1,\ldots,a_K\), define
+\begin{align}
+  \bar r &= \frac{1}{K}\sum_{\ell=1}^{K} r_\ell,
+  &
+  \hat A_i &= \frac{r_i-\bar r}{\sigma},
+  &
+  X_i &= h_i \hat A_i,
+  &
+  \hat g &= \frac{1}{K}\sum_{i=1}^{K} X_i .
+  \label{eq:q1-defs}
+\end{align}
+Here \(\sigma_r\) is treated as the known reward standard deviation \(\sigma\), as specified in the question.
+
+\paragraph{(i)}
+Since \(\E[r_i]=\mu\) and \(\E[\bar r]=\mu\),
+\begin{align}
+  \E[\hat A_i] &= 0,
+  &
+  \E[X_i] &= h_i\E[\hat A_i] = 0,
+  &
+  \E[\hat g] &= 0 .
+  \label{eq:q1-expectation}
+\end{align}
+This is a conditional expectation: the sampled responses, and hence the score vectors \(h_i\), are fixed while only the independent reward noise is averaged. The true policy-gradient signal also averages over the policy's sampled responses, where rewards and scores are coupled, so the zero conditional mean here says that the group baseline recentres the estimator rather than that GRPO has no learning signal.
+
+\paragraph{(ii)}
+The common random term shared by all \(X_i\) is the group mean \(\bar r\), equivalently the sum \(\sum_{\ell} r_\ell\).
+For \(i\neq j\),
+\begin{align}
+  \Cov(\hat A_i,\hat A_j)
+    &= \frac{1}{\sigma^2}\Cov(r_i-\bar r, r_j-\bar r) \notag\\
+    &= \frac{1}{\sigma^2}
+       \left(
+         0 - \frac{\sigma^2}{K} - \frac{\sigma^2}{K}
+         + \frac{\sigma^2}{K}
+       \right)
+     = -\frac{1}{K}.
+  \label{eq:q1-advantage-cov}
+\end{align}
+Therefore
+\begin{align}
+  \Cov(X_i,X_j)
+    = h_i h_j^\top \Cov(\hat A_i,\hat A_j)
+    = -\frac{1}{K} h_i h_j^\top,
+    \qquad i\neq j .
+  \label{eq:q1-cross-cov}
+\end{align}
+The negative sign is the cost of using the same empirical group mean in every advantage: if one response is above the realised group mean, the remaining centred advantages must compensate because \(\sum_i \hat A_i=0\). Thus GRPO creates anti-correlated within-prompt updates, an effect that is strongest at small group sizes and becomes degenerate when all centred reward variation disappears.
+
+\paragraph{(iii)}
+The individual variance is
+\begin{align}
+  \Var(\hat A_i)
+    &= \frac{1}{\sigma^2}\Var(r_i-\bar r)
+     = 1-\frac{1}{K}
+     = \frac{K-1}{K},
+  &
+  \Var(X_i)
+    &= \frac{K-1}{K} h_i h_i^\top .
+  \label{eq:q1-individual-var}
+\end{align}
+Using \eqref{eq:q1-cross-cov},
+\begin{align}
+  \Var(\hat g)
+    &= \frac{1}{K^2}
+       \left[
+         \frac{K-1}{K}\sum_{i=1}^{K} h_i h_i^\top
+         - \frac{1}{K}\sum_{i\neq j} h_i h_j^\top
+       \right] \notag\\
+    &= \frac{1}{K^2}
+       \left[
+         \sum_{i=1}^{K} h_i h_i^\top
+         - \frac{1}{K}
+           \left(\sum_{i=1}^{K} h_i\right)
+           \left(\sum_{j=1}^{K} h_j\right)^\top
+       \right].
+  \label{eq:q1-var-ghat}
+\end{align}
+Equivalently, if \(H=[h_1,\ldots,h_K]\in\mathbb{R}^{d\times K}\) and
+\begin{align}
+  P = I_K - \frac{1}{K}\mathbf{1}\mathbf{1}^{\top},
+  \label{eq:q1-centering-projection}
+\end{align}
+then \(\Cov(\hat A)=P\), where \(P=P^\top=P^2\) and \(\operatorname{rank}(P)=K-1\), and
+\begin{align}
+  \Var(\hat g)=\frac{1}{K^2} HPH^\top .
+  \label{eq:q1-projection-var}
+\end{align}
+The naive i.i.d.\ comparison misses the off-diagonal covariances created by the empirical baseline. A scalar effective sample size is therefore convention-dependent; a clean definition is per projection direction \(u\in\mathbb{R}^d\). Let \(s_i=u^\top h_i\) and \(\bar s=K^{-1}\sum_i s_i\). Then
+\begin{align}
+  \Var(u^\top \hat g)
+    = \frac{1}{K^2}\sum_{i=1}^{K}(s_i-\bar s)^2 .
+  \label{eq:q1-projected-var}
+\end{align}
+If \(\bar V_X(u)=K^{-1}\sum_i\Var(u^\top X_i)\) is used as the one-sample reference variance, define
+\begin{align}
+  \Var(u^\top \hat g)=\frac{\bar V_X(u)}{K_{\mathrm{eff}}(u)},
+  \qquad
+  K_{\mathrm{eff}}(u)
+    = \frac{(K-1)\sum_i s_i^2}
+           {\sum_i (s_i-\bar s)^2}.
+  \label{eq:q1-keff}
+\end{align}
+Taking \(\Var(u^\top X_1)\) itself as the reference, as the naive comparison suggests, gives the same quantity up to which score is used as the yardstick: \(K_{\mathrm{eff}}(u)=K(K-1)\,s_1^2/\sum_i(s_i-\bar s)^2\). When the projected scores are centred across the group, \(K_{\mathrm{eff}}(u)=K-1\): the empirical group baseline removes one degree of freedom. For large \(K\) this cost is negligible, since \(K_{\mathrm{eff}}/K\to1\); it is proportionally largest at small groups such as the baseline's \(K=2\). If all score vectors are aligned, \(h_i=c_i h\), only variation in the coefficients \(c_i\) survives centring. In the special case \(c_i\) is constant, \(\sum_i\hat A_i=0\) implies \(\hat g=0\) exactly.
+Under the variance-ratio definition this is a zero-variance direction rather than useful extra information.
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.78\linewidth,
+      height=0.42\linewidth,
+      axis lines=left,
+      grid=both,
+      xlabel={reward gap \(\Delta=r_1-r_2\)},
+      ylabel={advantage for response 1},
+      xmin=-2, xmax=2,
+      ymin=-2, ymax=2,
+      legend style={draw=none, fill=white, at={(0.02,0.98)}, anchor=north west},
+      tick align=outside,
+    ]
+      \addplot[blue, very thick, domain=-2:2, samples=401]
+        {(x/2)/(abs(x)/sqrt(2)+0.000001)};
+      \addlegendentry{standard GRPO, \(K=2\)}
+      \addplot[teal!70!black, very thick, dashed, domain=-2:2, samples=2]
+        {x};
+      \addlegendentry{RLOO, \(K=2\)}
+      \addplot[black!45, dotted, domain=-2:2, samples=2] {1/sqrt(2)};
+      \addplot[black!45, dotted, domain=-2:2, samples=2] {-1/sqrt(2)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{At the baseline group size \(K=2\), Tunix's standard group-normalised advantage is sign-only for any nonzero reward gap (magnitude fixed at \(1/\sqrt{2}\) by the \code{ddof=1} normalisation, up to the \(10^{-6}\) stabiliser), while RLOO preserves the reward-difference magnitude. The standard baseline is therefore fragile at tied rewards and discards how much better one response was, motivating the RLOO comparison in I.3.}
+  \label{fig:k2-grpo-rloo-advantage}
+\end{figure}
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.72\linewidth,
+      height=0.42\linewidth,
+      axis lines=left,
+      grid=both,
+      xlabel={group size \(K\)},
+      ylabel={effective samples},
+      xmin=2, xmax=16,
+      ymin=0, ymax=16,
+      xtick={2,4,6,8,10,12,14,16},
+      legend style={draw=none, fill=white, at={(0.02,0.98)}, anchor=north west},
+      tick align=outside,
+    ]
+      \addplot[blue, very thick, mark=*] coordinates {
+        (2,1) (3,2) (4,3) (5,4) (6,5) (7,6) (8,7)
+        (9,8) (10,9) (11,10) (12,11) (13,12) (14,13) (15,14) (16,15)
+      };
+      \addlegendentry{\(K_{\mathrm{eff}}=K-1\)}
+      \addplot[black!55, dashed, thick, mark=none] coordinates {
+        (2,2) (16,16)
+      };
+      \addlegendentry{ideal i.i.d. \(K\)}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{In the centred-score case, the empirical group baseline costs one effective degree of freedom: \(K_{\mathrm{eff}}=K-1\). This cost is proportionally large for the baseline's \(K=2\), but becomes less important as group size grows.}
+  \label{fig:q1-keff}
+\end{figure}
+
+\subsection{Question 2: KL-Regularised Update and PPO-Style Clipping}
+
+\paragraph{(i)}
+The KL-regularised update is
+\begin{align}
+  \pi_{t+1}
+    = \arg\max_{\pi}
+      \left\{
+        \sum_{a} \pi(a) A_t(a)
+        - \frac{1}{\eta}
+          \sum_{a}\pi(a)\log\frac{\pi(a)}{\pi_t(a)}
+      \right\}.
+  \label{eq:q2-update}
+\end{align}
+Using a Lagrange multiplier for \(\sum_a \pi(a)=1\), the unique optimiser on the support of \(\pi_t\) is
+\begin{align}
+  \pi_{t+1}(a)
+    = \frac{\pi_t(a)\exp\{\eta A_t(a)\}}{Z_t},
+  \qquad
+  Z_t = \sum_{b}\pi_t(b)\exp\{\eta A_t(b)\}.
+  \label{eq:q2-softmax-update}
+\end{align}
+The parameter \(\eta\) is the inverse strength of the KL penalty. As \(\eta\to0\), the exponential tilt is weak and \(\pi_{t+1}\) remains close to \(\pi_t\); larger \(\eta\) spends more KL budget on high-advantage actions, giving faster improvement when the advantage estimate is reliable but a more aggressive and less stable update when it is noisy.
+
+\paragraph{(ii)}
+For the exact advantage \(A^{\pi_t}\), the current policy has
+\begin{align}
+  J(\pi_t)
+    = \E_{a\sim\pi_t}[A^{\pi_t}(a)]
+    = 0 .
+  \label{eq:q2-current-j}
+\end{align}
+Because \(\pi_{t+1}\) maximises \eqref{eq:q2-update}, its objective value is at least that of \(\pi_t\):
+\begin{align}
+  J(\pi_{t+1})
+  - \frac{1}{\eta}\KL(\pi_{t+1}\Vert\pi_t)
+  \ge
+  J(\pi_t)
+  = 0 .
+  \label{eq:q2-monotone-step}
+\end{align}
+Since KL is non-negative, \eqref{eq:q2-monotone-step} implies
+\begin{align}
+  J(\pi_{t+1}) \ge \frac{1}{\eta}\KL(\pi_{t+1}\Vert\pi_t) \ge 0 = J(\pi_t).
+  \label{eq:q2-monotone}
+\end{align}
+This monotonicity argument is a population, exact-optimisation statement. In neural GRPO it can fail because the advantages are sampled and group-normalised, the optimiser only takes approximate gradient steps, shared parameters change unsampled actions, and PPO-style clipping replaces the exact KL-regularised optimum. The practical implication is that higher training reward or format reward need not imply monotone task improvement, especially when the reward contains shaping terms.
+
+\paragraph{(iii)}
+For a sampled action \(a_t\), PPO-style clipping uses
+\begin{align}
+  \rho_t(\theta)
+    &= \frac{\pi_\theta(a_t\mid q)}{\pi_{\mathrm{old}}(a_t\mid q)},
+  &
+  J^{\mathrm{clip}}(\theta)
+    &= \E_t\left[
+      \min\left(
+        \rho_t(\theta)\hat A_t,
+        \operatorname{clip}(\rho_t(\theta),1-\epsilon,1+\epsilon)\hat A_t
+      \right)
+    \right].
+  \label{eq:q2-clip}
+\end{align}
+Clipping is a local control on sampled likelihood ratios, and its effect is sign-dependent through \(\hat A_t\): probability increases are limited for positive advantages and probability decreases are limited for negative advantages. A joint KL constraint is instead a distribution-level budget over all actions. Therefore the clipped objective is only a surrogate trust-region heuristic, not a guarantee that \(\KL(\pi_\theta(\cdot|q)\Vert\pi_{\mathrm{old}}(\cdot|q))\le\delta\), and the gap is larger in sequence models where implementations often clip token-level ratios.
+
+\subsection{Question 3: Mixture-Proposal Importance Sampling}
+
+The mixture proposal is
+\begin{align}
+  \pi_{\mathrm{mix}}(a\mid q)
+    = (1-\alpha)\pi_{\mathrm{old}}(a\mid q)
+      + \alpha\pi_{\mathrm{unif}}(a\mid q),
+  \qquad
+  \alpha\in[0,1).
+  \label{eq:q3-mix}
+\end{align}
+
+\paragraph{(i)}
+For samples \(a_i\sim\pi_{\mathrm{mix}}(\cdot\mid q)\), the response-level importance weight is
+\begin{align}
+  w_i
+    = \frac{\pi_{\mathrm{old}}(a_i\mid q)}
+           {\pi_{\mathrm{mix}}(a_i\mid q)}
+    = \frac{\pi_{\mathrm{old}}(a_i\mid q)}
+           {(1-\alpha)\pi_{\mathrm{old}}(a_i\mid q)
+            + \alpha\pi_{\mathrm{unif}}(a_i\mid q)} .
+  \label{eq:q3-weight}
+\end{align}
+A first importance-corrected estimator has the form
+\begin{align}
+  \hat g_{\mathrm{mix}}
+    = \frac{1}{K}\sum_{i=1}^{K}
+      w_i \nabla_\theta\log\pi_\theta(a_i\mid q)\,
+      \tilde A_i ,
+  \label{eq:q3-mix-estimator}
+\end{align}
+where \(\tilde A_i\) must estimate the advantage under \(\pi_{\mathrm{old}}\), not under \(\pi_{\mathrm{mix}}\).
+For the exact population version,
+\begin{align}
+  \tilde A_i
+    = \frac{r_i - V^{\pi_{\mathrm{old}}}(q)}
+           {\sigma_{\mathrm{old}}},
+  \label{eq:q3-exact-old-advantage}
+\end{align}
+where \(\sigma_{\mathrm{old}}\) is the reward standard deviation under \(\pi_{\mathrm{old}}(\cdot|q)\). This is the clean unbiased target when \(V^{\pi_{\mathrm{old}}}\) and \(\sigma_{\mathrm{old}}\) are known or estimated independently of sample \(i\). In a finite GRPO-style implementation, the empirical substitute should therefore use a weighted old-policy mean/scale, preferably independent or leave-one-out for the baseline paired with the \(i\)th score term.
+
+\paragraph{(ii)}
+As \(\alpha\to0\), \(\pi_{\mathrm{mix}}\to\pi_{\mathrm{old}}\), so \(w_i\to1\), \(V^{\pi_{\mathrm{mix}}}\to V^{\pi_{\mathrm{old}}}\), and the population estimator \eqref{eq:q3-mix-estimator} reduces to the ordinary old-policy GRPO gradient form. Under the empirical weighted-baseline convention, the weighted mean and scale also reduce to the usual unweighted group mean and scale, recovering the standard GRPO normalisation.
+
+\paragraph{(iii)}
+The mixture value is
+\begin{align}
+  V^{\pi_{\mathrm{mix}}}(q)
+    &= \E_{a\sim\pi_{\mathrm{mix}}(\cdot|q)}[R(q,a)] \notag\\
+    &= (1-\alpha)V^{\pi_{\mathrm{old}}}(q)
+       + \alpha V^{\pi_{\mathrm{unif}}}(q).
+  \label{eq:q3-vmix}
+\end{align}
+Thus an unweighted group mean under \(\pi_{\mathrm{mix}}\) estimates \eqref{eq:q3-vmix}, not \(V^{\pi_{\mathrm{old}}}\).
+The weights in \eqref{eq:q3-weight} correct the sampling distribution of the outer expectation:
+\begin{align}
+  \E_{a\sim\pi_{\mathrm{mix}}}
+  \left[
+    w(a)\nabla_\theta\log\pi_\theta(a\mid q)
+    \frac{R(q,a)-V^{\pi_{\mathrm{old}}}(q)}
+         {\sigma_{\mathrm{old}}}
+  \right]
+  =
+  \E_{a\sim\pi_{\mathrm{old}}}
+  \left[
+    \nabla_\theta\log\pi_\theta(a\mid q)
+    \frac{R(q,a)-V^{\pi_{\mathrm{old}}}(q)}
+         {\sigma_{\mathrm{old}}}
+  \right].
+  \label{eq:q3-unbiased-population}
+\end{align}
+They do not, by themselves, turn an unweighted mixture baseline into the old-policy value baseline. The exactly unbiased finite-sample statement requires the true old-policy value, an independent estimate of it, or a leave-one-out weighted baseline so that the baseline paired with sample \(i\) is not fitted using that same sample. A common practical estimate is the self-normalised baseline
+\begin{align}
+  \bar r_w
+    = \frac{\sum_{j=1}^{K} w_j r_j}{\sum_{j=1}^{K} w_j},
+  \qquad
+  \tilde A_i
+    = \frac{r_i-\bar r_w}{\hat\sigma_w},
+  \label{eq:q3-weighted-advantage}
+\end{align}
+with an analogous weighted scale \(\hat\sigma_w\), but this is consistent rather than exactly unbiased at finite \(K\).
+
+\paragraph{(iv)}
+For the reward alone,
+\begin{align}
+  \Var_{\pi_{\mathrm{mix}}}(R)
+  = (1-\alpha)\Var_{\pi_{\mathrm{old}}}(R)
+    + \alpha\Var_{\pi_{\mathrm{unif}}}(R)
+    + \alpha(1-\alpha)
+      \left(V^{\pi_{\mathrm{old}}}-V^{\pi_{\mathrm{unif}}}\right)^2 .
+  \label{eq:q3-mixture-variance}
+\end{align}
+The gradient estimator also contains the weight variance:
+\begin{align}
+  \Var_{\pi_{\mathrm{mix}}}(w\,\tilde A\,h)
+    =
+    \E_{\pi_{\mathrm{mix}}}[w^2\tilde A^2hh^\top]
+    -
+    \E_{\pi_{\mathrm{old}}}[\tilde A h]\,
+    \E_{\pi_{\mathrm{old}}}[\tilde A h]^\top .
+  \label{eq:q3-weighted-variance}
+\end{align}
+Ignoring weights, \eqref{eq:q3-mixture-variance} exceeds \(\Var_{\pi_{\mathrm{old}}}(R)\) when
+\begin{align}
+  \Var_{\pi_{\mathrm{unif}}}(R)-\Var_{\pi_{\mathrm{old}}}(R)
+  +(1-\alpha)\left(V^{\pi_{\mathrm{old}}}-V^{\pi_{\mathrm{unif}}}\right)^2 > 0 .
+  \label{eq:q3-variance-increase-condition}
+\end{align}
+It is smaller when the reverse strict inequality holds, for example when \(\pi_{\mathrm{old}}\) puts mass on high-variance rewards while the uniform component has lower reward variance and a similar mean. With importance weighting, however, even this raw reward-variance reduction can be lost if \(w\) is highly dispersed; reduction of the gradient variance requires both a favourable reward distribution and controlled importance weights.
+
+\paragraph{(v)}
+If each per-token ratio is the same \(c\in(0,1)\), then
+\begin{align}
+  w_i = c^T \xrightarrow[T\to\infty]{} 0
+  \quad\text{exponentially fast.}
+  \label{eq:q3-weight-collapse}
+\end{align}
+The case \(c<1\) is typical for samples drawn from the exploratory part of the mixture: adding a uniform component raises the proposal probability of tokens or responses that had low probability under \(\pi_{\mathrm{old}}\), so \(\pi_{\mathrm{old}}/\pi_{\mathrm{mix}}<1\). In sequence form, the geometric-mean per-token ratio is \(\exp[-\KL(\pi_{\mathrm{mix}}\Vert\pi_{\mathrm{old}})]<1\) whenever the proposal genuinely differs from the old policy.
+For long responses this makes the estimator effectively ignore most exploratory samples: the effective sample size \(\mathrm{ESS}=(\sum_i w_i)^2/\sum_i w_i^2\) can collapse toward one, leaving the update dominated by rare trajectories with non-negligible weights. Usual fixes reduce variance by reducing or annealing \(\alpha\), sampling from a closer proposal, clipping/truncating weights, or using per-decision or normalised importance sampling; each trades some exploratory coverage or exact unbiasedness for a more stable gradient estimate.
