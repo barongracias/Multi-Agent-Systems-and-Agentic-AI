@@ -1,0 +1,13 @@
+run,method,k,seed,selected_step,exact_n,denominator,accuracy_pct,ci_lo_pct,ci_hi_pct,paired_delta_pp,delta_ci_lo_pp,delta_ci_hi_pp,manifest_sha256,source
+base,base,,0,,625,1319,47.38,44.73,50.11,,,,07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2,result_full-test-baron_20260613.md
+R7-rloo-k2-det-harvey-full-s0,RLOO,2,0,500,562,1319,42.61,39.95,45.26,-4.78,-7.66,-1.82,07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2,evidence_harvey_full_eval_20260614.md
+R7-rloo-k2-det-harvey-full-s0,RLOO,2,0,3364,59,1319,4.47,3.34,5.61,-42.91,-45.72,-40.03,07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2,evidence_harvey_full_eval_20260614.md
+H-grpo-k4-full-s0-20260614,GRPO,4,0,2750,682,1319,51.71,49.05,54.36,4.32,1.36,7.20,07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2,evidence_harvey_k4_full_eval_20260614.md
+H-grpo-k4-full-s0-20260614,GRPO,4,0,3364,681,1319,51.63,49.05,54.36,4.25,1.67,6.90,07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2,evidence_harvey_k4_full_eval_20260614.md
+R5-grpo-k8-full-s0,GRPO,8,0,3250,740,1319,56.10,53.37,58.83,8.72,5.99,11.37,07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2,result_full-test-baron_20260613.md; R5 summary.md
+R5-grpo-k8-full-s0,GRPO,8,0,3364,740,1319,56.10,53.45,58.76,8.72,5.91,11.45,07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2,result_full-test-baron_20260613.md; R5 summary.md
+R7-rloo-k8-det-harvey-full-s0,RLOO,8,0,2000,722,1319,54.74,52.08,57.47,7.35,4.62,10.16,07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2,evidence_harvey_full_eval_20260614.md
+R7-rloo-k8-det-harvey-full-s0,RLOO,8,0,3364,742,1319,56.25,53.53,58.91,8.87,6.14,11.68,07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2,evidence_harvey_full_eval_20260614.md
+B-grpo-k8-rewardrebalance-s0-20260614,GRPO-reweight,8,0,500,704,1319,53.37,50.72,56.10,5.99,3.26,8.49,07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2,result_B-grpo-k8-rewardrebalance-s0-20260614_baron_20260613.md
+B-grpo-k8-rewardrebalance-s0-20260614,GRPO-reweight,8,0,3364,704,1319,53.37,50.64,56.10,5.99,3.03,8.79,07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2,result_B-grpo-k8-rewardrebalance-s0-20260614_baron_20260613.md
+H-grpo-k16-cap2500-s0-20260614-r2,GRPO,16,0,500,703,1319,53.30,50.57,56.03,5.91,3.18,8.64,07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2,evidence_harvey_k16_full_eval_20260615.md

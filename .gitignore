@@ -11,3 +11,5 @@ agents/
 external/tpu-2026/
 external/cmbagent_lg/
 external/tunix/
+
+.env

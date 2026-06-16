@@ -1,4 +1,4 @@
-# Evidence: Codex Experiments, 2026-06-12
+# Evidence: Baron Experiments, 2026-06-12
 
 ## Summary
 

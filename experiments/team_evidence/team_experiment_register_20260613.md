@@ -154,3 +154,40 @@ For the main report, keep the table compact and favour the internally controlled
 ## Immediate next analysis task
 
 Prepare a `report/data/` or `experiments/analysis/` table from the report-ready rows only, then compute paired/bootstrap confidence intervals for the base-vs-R5 comparison and the RLOO K=2-vs-K=8 comparison. The current register is enough to choose which rows belong in that table; it is not yet a substitute for the final numeric analysis.
+
+## Addendum 2026-06-15: full-test (n=1319) primary evidence collated
+
+The deferred paired/bootstrap analysis is now done on the full held-out GSM8K test set, and it supersedes the n=64 screening as the report's primary evidence. Sources: `result_full-test-baron_20260613.md`, the per-run summaries under `experiments/evidence/`, and the committed manifest `gsm8k_test_seed0_full.jsonl` (SHA-256 `07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2`, 1319 rows; n64 manifest `9aa1814e...` verified). Bootstrap: 10000 resamples, seed 12345, paired by prompt id.
+
+| Run | Exact / 1319 | Accuracy (95% CI) | Paired delta vs base |
+|---|---:|---|---|
+| Base (no restore) | 625 | 47.38% [44.73, 50.11] | --- |
+| R5 GRPO K=8 (best 3250 / final 3364) | 740 | 56.10% [53.37, 58.83] | +8.72pp [+5.99, +11.37] |
+| B reward-rebalance K=8 (best 500 / final 3364) | 704 | 53.37% [50.72, 56.10] | +5.99pp [+3.26, +8.49] |
+
+Findings:
+- Both K=8 runs beat base with CIs excluding zero (statistically significant), unlike the n=64 screening which was within Wilson noise.
+- R5 GRPO K=8 is Baron's strongest result. The reward-rebalance run (format x0.3, check_answer x2.0; W&B B-grpo-k8-rewardrebalance-s0-20260614, commit 74b648a, runtime ~9h09m) improved significantly over base but did NOT beat R5.
+- Best-retained and final checkpoints scored identically on the full set for both runs (R5 740/740; B 704/704), so checkpoint selection is not the deciding factor at this scale.
+
+Provenance caveat (must hold): the harvested R1/R3/R5/D4 n=64 evals are Baron's seed-0-draw sample (empty EVAL_MANIFEST) and must NOT be pooled with the committed n=64 or n=1319 manifest paired tests. R5/B full-test evals and base_full are all on the committed full manifest, so their paired deltas are valid; base_full.csv records Harvey's manifest path string but its SHA matches the committed full manifest.
+
+Clean full-test table committed at `results/part1_full_test_results_20260615.csv`; full-test exact rows also appended to `results/part1_report_ready_results_20260613.csv` (denominator 1319). Analysis uses committed lightweight evidence only; TPU run roots are no longer required.
+
+
+## Addendum 2026-06-16: Harvey full-test K-sweep and RLOO evidence
+
+Harvey's pushed branch `origin/harvey-grpo-k8-rerun` at `7a77bce` adds report-usable same-manifest full-test evidence for GRPO K=4, capped GRPO K=16, and the RLOO K=2/K=8 pair. All rows below use the committed full GSM8K manifest `07f0f0fc...` (n=1319) and paired bootstrap intervals against the same base evaluation.
+
+| Run | Exact / 1319 | Paired delta vs base | Note |
+|---|---:|---:|---|
+| Base greedy | 625 | -- | Shared full-test base. |
+| RLOO K=2 step 500 | 562 | -4.78 pp [-7.66,-1.82] | Early checkpoint below base. |
+| RLOO K=2 final 3364 | 59 | -42.91 pp [-45.72,-40.03] | Severe empty-response collapse: 1111/1319 empty. |
+| GRPO K=4 step 2750 | 682 | +4.32 pp [+1.36,+7.20] | Completed full run; screen-selected checkpoint. |
+| GRPO K=4 final 3364 | 681 | +4.25 pp [+1.67,+6.90] | Essentially tied with selected checkpoint. |
+| RLOO K=8 step 2000 | 722 | +7.35 pp [+4.62,+10.16] | Selected checkpoint beats base. |
+| RLOO K=8 final 3364 | 742 | +8.87 pp [+6.14,+11.68] | Highest exact count currently collated, but different estimator from GRPO R5. |
+| GRPO K=16 step 500 | 703 | +5.91 pp [+3.18,+8.64] | Last-good checkpoint; run stopped with RESOURCE_EXHAUSTED after scalar step 678. |
+
+Report implication: R5 remains the cleanest completed GRPO K=8 headline result, while Harvey's RLOO K=8 final is the highest same-manifest exact count. K=4 and capped K=16 support the larger-group stability story, but K=16 must be labelled as early-stopped/OOM rather than a completed compute-matched run.
