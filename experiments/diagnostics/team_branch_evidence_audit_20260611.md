@@ -18,7 +18,7 @@ Commands/evidence used:
 | `origin/baron` | `57c6409 determinism` | Same commit as deterministic-platform; no branch-specific code/notes in Git. |
 | `origin/baron_k8` | `57c6409 determinism` | Same commit as deterministic-platform; no branch-specific code/notes in Git. |
 | `origin/fred` | `57c6409 determinism` | Same commit as deterministic-platform; no branch-specific code/notes in Git. |
-| `origin/harvey` | `8a0f7f2 Enable RLOO K8 experiment on harvey` | One commit above upstream `324abbe`, not based on `57c6409`; relative to deterministic-platform it deletes `agents/` and `experiments/` and lacks some deterministic metadata/eval-manifest controls. |
+| `origin/harvey` | `8a0f7f2 Enable RLOO K8 experiment on harvey` | One commit above upstream `324abbe`, not based on `57c6409`; relative to deterministic-platform it lacks some deterministic metadata/eval-manifest controls. |
 
 Important: branch names alone do not verify experiment provenance. `baron`, `baron_k8`, and `fred` currently point to the same commit, so their actual differences are only in W&B run ids, env vars, TPU run roots, or unpushed local files.
 
@@ -38,7 +38,7 @@ Project: `barongracias-university-of-cambridge/agentic-ai-coursework`.
 
 ## W&B Artefact/File Check
 
-For the inspected runs, W&B normal files include `config.yaml`, `output.log`, `requirements.txt`, `wandb-metadata.json`, `wandb-summary.json`, and zero-byte artifact manifest entries. I did not find per-prompt eval CSVs, run metadata JSON, checkpoint summaries, or hard-example manifests uploaded as normal W&B files.
+For the inspected runs, W&B normal files include `config.yaml`, `output.log`, `requirements.txt`, `wandb-metadata.json`, `wandb-summary.json`, and zero-byte artefact manifest entries. I did not find per-prompt eval CSVs, run metadata JSON, checkpoint summaries, or hard-example manifests uploaded as normal W&B files.
 
 The `config.yaml` files do not contain the useful run config because the training script did not pass a structured config to `wandb.init`. The useful config was recovered from printed startup lines in `output.log`.
 
@@ -59,7 +59,7 @@ It does not yet contain run notes, eval CSVs, hard-example manifests, or summary
 
 1. `origin/fred`, `origin/baron`, and `origin/baron_k8` are identical to `deterministic-platform`, so branch refs alone do not prove the branch-specific experiments.
 2. Fred's hard-medium runs used `TRAIN_MANIFEST`, but pushed code does not include `TRAIN_MANIFEST` support and the JSONL manifest is not archived. This is a reproducibility gap.
-3. Harvey's branch is not based on `deterministic-platform`; it lacks the agents/experiment notes and appears to miss some deterministic controls (`MODEL_REVISION`, `EVAL_MANIFEST`, richer metadata). Results may still be usable, but report wording must disclose or avoid overclaiming deterministic comparability until checked.
+3. Harvey's branch is not based on `deterministic-platform`; it appears to miss some deterministic controls (`MODEL_REVISION`, `EVAL_MANIFEST`, richer metadata). Results may still be usable, but report wording must disclose or avoid overclaiming deterministic comparability until checked.
 4. W&B scalar summaries are not enough for the report. We need per-prompt eval CSVs for bootstrap/paired uncertainty and exact checkpoint selection.
 5. No hard-mined RLOO run is verified. If Harvey ran it, we need the W&B run id, startup config, hard manifest path, eval CSVs, and summary table.
 6. Run numbering is overloaded (`R6` appears for Baron GRPO K=2 and Harvey RLOO runs). Use descriptive names in the report rather than only R-numbers.
@@ -83,9 +83,9 @@ Do not start more TPU runs yet. First collate the missing artefacts and create a
 
 A re-fetch of `../tpu-2026` shows two changes since the table above was written:
 
-1. `origin/fred` now points at `a93ea9f` ("hard data + runs + evals"), not `57c6409`. It adds `scripts/mine_hard_examples.py`, `run_r7_grpo_k2_hardmedium.sh`, `run_r8_grpo_k8_hardmedium.sh`, `TRAIN_MANIFEST` support in `config.py`/`data.py`/`train.py`, and Fred's agents notes. This resolves risk 2 for the mining CODE; the JSONL manifests themselves are still only on Fred's VM and remain a gap.
+1. `origin/fred` now points at `a93ea9f` ("hard data + runs + evals"), not `57c6409`. It adds `scripts/mine_hard_examples.py`, `run_r7_grpo_k2_hardmedium.sh`, `run_r8_grpo_k8_hardmedium.sh`, `TRAIN_MANIFEST` support in `config.py`/`data.py`/`train.py`, and Fred's run notes. This resolves risk 2 for the mining CODE; the JSONL manifests themselves are still only on Fred's VM and remain a gap.
 2. A new branch `origin/harvey-grpo-k8-rerun` exists at `d4e0224`, based on `deterministic-platform`. Its notes confirm: the R6 RLOO K=8/K=2 pair launched from non-deterministic `harvey` @ `8a0f7f2` (as suspected above), and deterministic R7 RLOO reruns were launched 2026-06-11 (K=2 `R7-rloo-k2-det-harvey-full-s0-20260611_102009` from `71aab87` on Harvey's VM; K=8 `R7-rloo-k8-det-harvey-full-s0-20260611_105132` from `e3d69a1` on the shared VM), both with `run_metadata.json`, `EVAL_SEED=0`, pinned `MODEL_REVISION`.
 
 Treat Harvey items as PENDING VERIFICATION, not missing: R6 lacks evals/metadata, R7 is in flight. Fred's notes also document that the previously suspicious R7 hard-medium K=2 run collapsed (empty completions from ~step 518; W&B final eval display unreliable, TensorBoard is source of truth) and that R8 hard-medium K=8 has a trained final eval (30/64 exact at step 3452, CSV on Fred's VM); the two `best_greedy.csv` files are byte-identical base `--no-restore` evals and must not be reported as trained results.
 
-The concrete asks per teammate are in `../tpu-2026/agents/team_actions_fred_harvey_20260612.md`.
+The concrete asks per teammate were superseded by the final consolidated evidence in `experiments/team_evidence/part1_team_evidence_baron_fred_harvey_20260616.md`.
