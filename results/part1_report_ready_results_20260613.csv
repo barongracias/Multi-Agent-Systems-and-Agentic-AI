@@ -11,9 +11,9 @@ Baron,R5-grpo-k8-full-s0,GRPO,8,0,final,3364,32,33,56,0,64,part1_team_evidence_b
 Harvey,R7-rloo-k8-det-harvey-full-s0,RLOO,8,0,best_retained,2000,35,36,58,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,RLOO K8 stabilised best checkpoint
 Harvey,R7-rloo-k8-det-harvey-full-s0,RLOO,8,0,final,3364,26,29,54,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,RLOO K8 final degradation
 Fred,R8-hard-medium-grpo-k8,GRPO hard-medium,8,0,final,3452,30,32,60,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,hard-medium curriculum negative/inconclusive
-Baron,B-grpo-k8-rewardrebalance-s0-20260614,GRPO-reweight,8,0,best_retained,500,34,34,49,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,n64 screening reward-rebalance best (committed n64 manifest)
-Baron,B-grpo-k8-rewardrebalance-s0-20260614,GRPO-reweight,8,0,final,3364,32,32,45,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,n64 screening reward-rebalance final (committed n64 manifest)
-Baron,base_full,base,,0,base,,625,,,,1319,part1_team_evidence_baron_fred_harvey_20260616.md,full-test base reference 47.38pct CI 44.73-50.11 (committed full manifest 07f0f0fc)
+Baron,B-grpo-k8-rewardrebalance-s0-20260614,GRPO-reweight,8,0,best_retained,500,34,34,49,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,n64 screening reward-rebalance best (fixed n64 manifest)
+Baron,B-grpo-k8-rewardrebalance-s0-20260614,GRPO-reweight,8,0,final,3364,32,32,45,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,n64 screening reward-rebalance final (fixed n64 manifest)
+Baron,base_full,base,,0,base,,625,,,,1319,part1_team_evidence_baron_fred_harvey_20260616.md,full-test base reference 47.38pct CI 44.73-50.11 (fixed full manifest hash 07f0f0fc)
 Baron,R5-grpo-k8-full-s0,GRPO,8,0,best_retained,3250,740,,,,1319,part1_team_evidence_baron_fred_harvey_20260616.md,full-test R5 56.10pct CI 53.37-58.83 paired +8.72pp CI +5.99-+11.37
 Baron,R5-grpo-k8-full-s0,GRPO,8,0,final,3364,740,,,,1319,part1_team_evidence_baron_fred_harvey_20260616.md,full-test R5 final 56.10pct paired +8.72pp
 Baron,B-grpo-k8-rewardrebalance-s0-20260614,GRPO-reweight,8,0,best_retained,500,704,,,,1319,part1_team_evidence_baron_fred_harvey_20260616.md,full-test reward-rebalance 53.37pct CI 50.72-56.10 paired +5.99pp CI +3.26-+8.49

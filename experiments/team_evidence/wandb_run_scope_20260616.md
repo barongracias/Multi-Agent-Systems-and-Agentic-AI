@@ -26,7 +26,7 @@ Project: `barongracias-university-of-cambridge/agentic-ai-coursework`.
 | `F-grpo-k8-full-s1-20260614` | crashed | 1918 | 4h02m08s | Failed seed replicate; not report-ready. |
 | `fearless-planet-22` | finished | 20 | 0h08m17s | Excluded: short ad hoc/debug run. |
 | `B-grpo-k8-rewardrebalance-s0-20260614` | finished | 3364 | 9h08m49s | Included as reward-rebalance full-test result. |
-| `H-grpo-k4-full-s0-20260614` | failed | 3364 | 6h26m49s | Included; W&B failed state does not invalidate committed full-test evals. |
+| `H-grpo-k4-full-s0-20260614` | failed | 3364 | 6h26m49s | Included; W&B failed state does not invalidate consolidated full-test evals. |
 | `H-grpo-k16-smoke50-s0-20260614` | killed | 0 | 0h02m17s | Failed smoke attempt. |
 | `H-grpo-k16-smoke50-s0-20260614-r2` | finished | 50 | 0h11m14s | Debug only. |
 | `H-grpo-k16-cap2500-s0-20260614-r2` | failed | 678 | 2h08m27s | Included only as capped/last-good step-500 result. |

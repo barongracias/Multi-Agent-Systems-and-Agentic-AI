@@ -8,7 +8,7 @@ Purpose: single report-facing provenance file for the Part I practical experimen
 - Report-ready row source: `results/part1_report_ready_results_20260613.csv`.
 - Scalar figure source: `results/part1_scalar_curves_20260615.csv` and `results/part1_screening_diagnostics_20260615.csv`.
 - Full-test manifest: `07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2`, n=1319.
-- Screening n=64 manifest caveat: Baron's harvested R1/R3/R5/D4 n=64 rows are a seed-0 draw and must not be pooled with committed-manifest paired tests.
+- Screening n=64 manifest caveat: Baron's harvested R1/R3/R5/D4 n=64 rows are a seed-0 draw and must not be pooled with fixed-manifest paired tests.
 
 ## Headline Full-Test Results
 
@@ -57,7 +57,7 @@ Project: `barongracias-university-of-cambridge/agentic-ai-coursework`.
 | `F-grpo-k8-full-s1-20260614` | crashed | 1918 | 4h02m08s | Failed seed replicate; not report-ready. |
 | `fearless-planet-22` | finished | 20 | 0h08m17s | Excluded: short ad hoc/debug run. |
 | `B-grpo-k8-rewardrebalance-s0-20260614` | finished | 3364 | 9h08m49s | Captured as reward-rebalance full-test result. |
-| `H-grpo-k4-full-s0-20260614` | failed | 3364 | 6h26m49s | Captured; W&B failed state does not invalidate committed full-test evals. |
+| `H-grpo-k4-full-s0-20260614` | failed | 3364 | 6h26m49s | Captured; W&B failed state does not invalidate consolidated full-test evals. |
 | `H-grpo-k16-smoke50-s0-20260614` | killed | 0 | 0h02m17s | Excluded: failed smoke attempt. |
 | `H-grpo-k16-smoke50-s0-20260614-r2` | finished | 50 | 0h11m14s | Smoke/debug only. |
 | `H-grpo-k16-cap2500-s0-20260614-r2` | failed | 678 | 2h08m27s | Captured as capped/last-good step-500 result only. |
@@ -96,9 +96,9 @@ Baron,R5-grpo-k8-full-s0,GRPO,8,0,final,3364,32,33,56,0,64,part1_team_evidence_b
 Harvey,R7-rloo-k8-det-harvey-full-s0,RLOO,8,0,best_retained,2000,35,36,58,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,RLOO K8 stabilised best checkpoint
 Harvey,R7-rloo-k8-det-harvey-full-s0,RLOO,8,0,final,3364,26,29,54,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,RLOO K8 final degradation
 Fred,R8-hard-medium-grpo-k8,GRPO hard-medium,8,0,final,3452,30,32,60,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,hard-medium curriculum negative/inconclusive
-Baron,B-grpo-k8-rewardrebalance-s0-20260614,GRPO-reweight,8,0,best_retained,500,34,34,49,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,n64 screening reward-rebalance best (committed n64 manifest)
-Baron,B-grpo-k8-rewardrebalance-s0-20260614,GRPO-reweight,8,0,final,3364,32,32,45,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,n64 screening reward-rebalance final (committed n64 manifest)
-Baron,base_full,base,,0,base,,625,,,,1319,part1_team_evidence_baron_fred_harvey_20260616.md,full-test base reference 47.38pct CI 44.73-50.11 (committed full manifest 07f0f0fc)
+Baron,B-grpo-k8-rewardrebalance-s0-20260614,GRPO-reweight,8,0,best_retained,500,34,34,49,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,n64 screening reward-rebalance best (fixed n64 manifest)
+Baron,B-grpo-k8-rewardrebalance-s0-20260614,GRPO-reweight,8,0,final,3364,32,32,45,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,n64 screening reward-rebalance final (fixed n64 manifest)
+Baron,base_full,base,,0,base,,625,,,,1319,part1_team_evidence_baron_fred_harvey_20260616.md,full-test base reference 47.38pct CI 44.73-50.11 (fixed full manifest hash 07f0f0fc)
 Baron,R5-grpo-k8-full-s0,GRPO,8,0,best_retained,3250,740,,,,1319,part1_team_evidence_baron_fred_harvey_20260616.md,full-test R5 56.10pct CI 53.37-58.83 paired +8.72pp CI +5.99-+11.37
 Baron,R5-grpo-k8-full-s0,GRPO,8,0,final,3364,740,,,,1319,part1_team_evidence_baron_fred_harvey_20260616.md,full-test R5 final 56.10pct paired +8.72pp
 Baron,B-grpo-k8-rewardrebalance-s0-20260614,GRPO-reweight,8,0,best_retained,500,704,,,,1319,part1_team_evidence_baron_fred_harvey_20260616.md,full-test reward-rebalance 53.37pct CI 50.72-56.10 paired +5.99pp CI +3.26-+8.49

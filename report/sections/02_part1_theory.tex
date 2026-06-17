@@ -32,7 +32,7 @@ Since \(\E[r_i]=\mu\) and \(\E[\bar r]=\mu\),
   \E[\hat g] &= 0 .
   \label{eq:q1-expectation}
 \end{align}
-This is a conditional expectation: the sampled responses, and hence the score vectors \(h_i\), are fixed while only the independent reward noise is averaged. The true policy-gradient signal also averages over the policy's sampled responses, where rewards and scores are coupled, so the zero conditional mean here says that the group baseline recentres the estimator rather than that GRPO has no learning signal.
+This is a conditional expectation: the sampled responses, and hence the score vectors \(h_i\), are fixed while only the independent reward noise is averaged. The true policy-gradient signal also averages over the policy's sampled responses, where rewards and scores are coupled. The zero conditional mean therefore indicates that the group baseline recentres the estimator, not that GRPO carries no learning signal.
 
 \paragraph{(ii)}
 The common random term shared by all \(X_i\) is the group mean \(\bar r\), equivalently the sum \(\sum_{\ell} r_\ell\).
@@ -97,7 +97,7 @@ then \(\Cov(\hat A)=P\), where \(P=P^\top=P^2\) and \(\operatorname{rank}(P)=K-1
   \Var(\hat g)=\frac{1}{K^2} HPH^\top .
   \label{eq:q1-projection-var}
 \end{align}
-The naive i.i.d.\ comparison misses the off-diagonal covariances created by the empirical baseline. A scalar effective sample size is therefore convention-dependent; a clean definition is per projection direction \(u\in\mathbb{R}^d\). Let \(s_i=u^\top h_i\) and \(\bar s=K^{-1}\sum_i s_i\). Then
+The naive i.i.d.\ comparison misses the off-diagonal covariances created by the empirical baseline. A scalar effective sample size is therefore convention-dependent; a precise definition is per projection direction \(u\in\mathbb{R}^d\). Let \(s_i=u^\top h_i\) and \(\bar s=K^{-1}\sum_i s_i\). Then
 \begin{align}
   \Var(u^\top \hat g)
     = \frac{1}{K^2}\sum_{i=1}^{K}(s_i-\bar s)^2 .
@@ -113,7 +113,7 @@ If \(\bar V_X(u)=K^{-1}\sum_i\Var(u^\top X_i)\) is used as the one-sample refere
   \label{eq:q1-keff}
 \end{align}
 Taking \(\Var(u^\top X_1)\) itself as the reference, as the naive comparison suggests, gives the same quantity up to which score is used as the yardstick: \(K_{\mathrm{eff}}(u)=K(K-1)\,s_1^2/\sum_i(s_i-\bar s)^2\). When the projected scores are centred across the group, \(K_{\mathrm{eff}}(u)=K-1\): the empirical group baseline removes one degree of freedom. For large \(K\) this cost is negligible, since \(K_{\mathrm{eff}}/K\to1\); it is proportionally largest at small groups such as the baseline's \(K=2\). If all score vectors are aligned, \(h_i=c_i h\), only variation in the coefficients \(c_i\) survives centring. In the special case \(c_i\) is constant, \(\sum_i\hat A_i=0\) implies \(\hat g=0\) exactly.
-Under the variance-ratio definition this is a zero-variance direction rather than useful extra information.
+Under the variance-ratio definition this is a zero-variance direction rather than informative additional signal.
 
 \begin{figure}[tbp]
   \centering
@@ -221,7 +221,7 @@ Since KL is non-negative, \eqref{eq:q2-monotone-step} implies
   J(\pi_{t+1}) \ge \frac{1}{\eta}\KL(\pi_{t+1}\Vert\pi_t) \ge 0 = J(\pi_t).
   \label{eq:q2-monotone}
 \end{align}
-This monotonicity argument is a population, exact-optimisation statement. In neural GRPO it can fail because the advantages are sampled and group-normalised, the optimiser only takes approximate gradient steps, shared parameters change unsampled actions, and PPO-style clipping replaces the exact KL-regularised optimum. The practical implication is that higher training reward or format reward need not imply monotone task improvement, especially when the reward contains shaping terms.
+This monotonicity argument is a population, exact-optimisation statement. In neural GRPO it can fail because the advantages are sampled and group-normalised, the optimiser only takes approximate gradient steps, shared parameters change unsampled actions, and PPO-style clipping replaces the exact KL-regularised optimum. In practice, higher training reward or format reward need not imply monotone task improvement, especially when the reward contains shaping terms.
 
 \paragraph{(iii)}
 For a sampled action \(a_t\), PPO-style clipping uses
@@ -238,7 +238,7 @@ For a sampled action \(a_t\), PPO-style clipping uses
     \right].
   \label{eq:q2-clip}
 \end{align}
-Clipping is a local control on sampled likelihood ratios, and its effect is sign-dependent through \(\hat A_t\): probability increases are limited for positive advantages and probability decreases are limited for negative advantages. A joint KL constraint is instead a distribution-level budget over all actions. Therefore the clipped objective is only a surrogate trust-region heuristic, not a guarantee that \(\KL(\pi_\theta(\cdot|q)\Vert\pi_{\mathrm{old}}(\cdot|q))\le\delta\), and the gap is larger in sequence models where implementations often clip token-level ratios.
+Clipping is a local control on sampled likelihood ratios, and its effect is sign-dependent through \(\hat A_t\): probability increases are limited for positive advantages and probability decreases are limited for negative advantages. A joint KL constraint is instead a distribution-level budget over all actions. The clipped objective is therefore only a surrogate trust-region heuristic, not a guarantee that \(\KL(\pi_\theta(\cdot|q)\Vert\pi_{\mathrm{old}}(\cdot|q))\le\delta\), and the gap is larger in sequence models where implementations often clip token-level ratios.
 
 \subsection{Question 3: Mixture-Proposal Importance Sampling}
 
@@ -279,7 +279,7 @@ For the exact population version,
            {\sigma_{\mathrm{old}}},
   \label{eq:q3-exact-old-advantage}
 \end{align}
-where \(\sigma_{\mathrm{old}}\) is the reward standard deviation under \(\pi_{\mathrm{old}}(\cdot|q)\). This is the clean unbiased target when \(V^{\pi_{\mathrm{old}}}\) and \(\sigma_{\mathrm{old}}\) are known or estimated independently of sample \(i\). In a finite GRPO-style implementation, the empirical substitute should therefore use a weighted old-policy mean/scale, preferably independent or leave-one-out for the baseline paired with the \(i\)th score term.
+where \(\sigma_{\mathrm{old}}\) is the reward standard deviation under \(\pi_{\mathrm{old}}(\cdot|q)\). This is the unbiased population target when \(V^{\pi_{\mathrm{old}}}\) and \(\sigma_{\mathrm{old}}\) are known or estimated independently of sample \(i\). In a finite GRPO-style implementation, the empirical substitute should therefore use a weighted old-policy mean/scale, preferably independent or leave-one-out for the baseline paired with the \(i\)th score term.
 
 \paragraph{(ii)}
 As \(\alpha\to0\), \(\pi_{\mathrm{mix}}\to\pi_{\mathrm{old}}\), so \(w_i\to1\), \(V^{\pi_{\mathrm{mix}}}\to V^{\pi_{\mathrm{old}}}\), and the population estimator \eqref{eq:q3-mix-estimator} reduces to the ordinary old-policy GRPO gradient form. Under the empirical weighted-baseline convention, the weighted mean and scale also reduce to the usual unweighted group mean and scale, recovering the standard GRPO normalisation.
@@ -358,4 +358,4 @@ If each per-token ratio is the same \(c\in(0,1)\), then
   \label{eq:q3-weight-collapse}
 \end{align}
 The case \(c<1\) is typical for samples drawn from the exploratory part of the mixture: adding a uniform component raises the proposal probability of tokens or responses that had low probability under \(\pi_{\mathrm{old}}\), so \(\pi_{\mathrm{old}}/\pi_{\mathrm{mix}}<1\). In sequence form, the geometric-mean per-token ratio is \(\exp[-\KL(\pi_{\mathrm{mix}}\Vert\pi_{\mathrm{old}})]<1\) whenever the proposal genuinely differs from the old policy.
-For long responses this makes the estimator effectively ignore most exploratory samples: the effective sample size \(\mathrm{ESS}=(\sum_i w_i)^2/\sum_i w_i^2\) can collapse toward one, leaving the update dominated by rare trajectories with non-negligible weights. Usual fixes reduce variance by reducing or annealing \(\alpha\), sampling from a closer proposal, clipping/truncating weights, or using per-decision or normalised importance sampling; each trades some exploratory coverage or exact unbiasedness for a more stable gradient estimate.
+For long responses this makes the estimator effectively ignore most exploratory samples: the effective sample size \(\mathrm{ESS}=(\sum_i w_i)^2/\sum_i w_i^2\) can collapse toward one, leaving the update dominated by rare trajectories with non-negligible weights. The standard approaches reduce variance by reducing or annealing \(\alpha\), sampling from a closer proposal, clipping/truncating weights, or using per-decision or normalised importance sampling; each trades some exploratory coverage or exact unbiasedness for a more stable gradient estimate.
