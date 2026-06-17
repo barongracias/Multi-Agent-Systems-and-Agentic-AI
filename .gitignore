@@ -7,6 +7,12 @@ venv/
 # local workflow notes
 agents/
 
+# local planning/archive notes
+experiments/manifests/
+experiments/runbooks/
+experiments/templates/
+part2/notes/
+
 # External repository checkouts
 external/tpu-2026/
 external/cmbagent_lg/
