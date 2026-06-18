@@ -30,5 +30,6 @@ Project: `barongracias-university-of-cambridge/agentic-ai-coursework`.
 | `H-grpo-k16-smoke50-s0-20260614` | killed | 0 | 0h02m17s | Failed smoke attempt. |
 | `H-grpo-k16-smoke50-s0-20260614-r2` | finished | 50 | 0h11m14s | Debug only. |
 | `H-grpo-k16-cap2500-s0-20260614-r2` | failed | 678 | 2h08m27s | Included only as capped/last-good step-500 result. |
+| `R-baseline-grpo-k2-spamnet31-s0-20260617_183846` | not re-queried | 3364 | n/a | Included as deterministic GRPO K=2 baseline full-test rerun; accuracy comes from committed per-prompt eval evidence, not W&B alone. |
 
 The project was not re-queried as part of this file; the table records the final consolidated run scope used by the submission report.

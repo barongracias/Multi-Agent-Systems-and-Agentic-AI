@@ -9,12 +9,15 @@ Purpose: single report-facing provenance file for the Part I practical experimen
 - Scalar figure source: `results/part1_scalar_curves_20260615.csv` and `results/part1_screening_diagnostics_20260615.csv`.
 - Full-test manifest: `07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2`, n=1319.
 - Screening n=64 manifest caveat: Baron's harvested R1/R3/R5/D4 n=64 rows are a seed-0 draw and must not be pooled with fixed-manifest paired tests.
+- Harvey deterministic baseline rerun source: `tpu-2026` evidence directory `experiments/evidence/R-baseline-grpo-k2-spamnet31-s0-20260617_183846/`, fetched from `origin/harvey-grpo-k8-rerun` at `cd1d0e7`.
 
 ## Headline Full-Test Results
 
 | Run | Method | K | Step | Exact / 1319 | Accuracy | Paired delta vs base | Report use |
 |---|---|---:|---:|---:|---:|---:|---|
 | Base | base | -- | -- | 625 | 47.38% | -- | Reference. |
+| Harvey deterministic GRPO K=2 | GRPO | 2 | 500 | 656 | 49.73% | +2.35 pp [-0.30,+5.00] | Selected baseline checkpoint; CI includes zero. |
+| Harvey deterministic GRPO K=2 | GRPO | 2 | 3364 | 218 | 16.53% | -30.86 pp [-34.04,-27.82] | Final baseline checkpoint collapse. |
 | Harvey RLOO K=2 | RLOO | 2 | 3364 | 59 | 4.47% | -42.91 pp [-45.72,-40.03] | Collapse evidence; 1111/1319 empty. |
 | Harvey GRPO K=4 | GRPO | 4 | 2750 | 682 | 51.71% | +4.32 pp [+1.36,+7.20] | Completed K-sweep point; screen-selected checkpoint. |
 | Baron R5 GRPO K=8 | GRPO | 8 | 3250/3364 | 740 | 56.10% | +8.72 pp [+5.99,+11.37] | Strongest completed GRPO result. |
@@ -25,6 +28,7 @@ Purpose: single report-facing provenance file for the Part I practical experimen
 ## Screening / Supporting Evidence
 
 - Baron R1 GRPO K=2 reached step 3364 but degraded: best retained 24/64, final 12/64, base 31/64 on the same seed-0-draw screen.
+- Harvey deterministic GRPO K=2 rerun used the fixed n=64 manifest: step 500 and 1250 tied at 30/64, step 500 was selected by lowest-step tie-break, and final step 3364 was 12/64.
 - Baron R3 RLOO K=2 collapsed: best retained 6/64, final 1/64, with many empty responses.
 - Baron D4 GRPO K=8 500-step diagnostic reached 34/64 with no empty responses, justifying the full R5 run.
 - Fred hard/medium GRPO K=8 finished at 30/64 on n=64, so it is negative/inconclusive context rather than a headline result.
@@ -61,12 +65,15 @@ Project: `barongracias-university-of-cambridge/agentic-ai-coursework`.
 | `H-grpo-k16-smoke50-s0-20260614` | killed | 0 | 0h02m17s | Excluded: failed smoke attempt. |
 | `H-grpo-k16-smoke50-s0-20260614-r2` | finished | 50 | 0h11m14s | Smoke/debug only. |
 | `H-grpo-k16-cap2500-s0-20260614-r2` | failed | 678 | 2h08m27s | Captured as capped/last-good step-500 result only. |
+| `R-baseline-grpo-k2-spamnet31-s0-20260617_183846` | not re-queried | 3364 | not recorded here | Captured as deterministic GRPO K=2 baseline full-test rerun; metadata and full-eval CSVs are in the TPU evidence directory. |
 
 ## Full CSV Snapshot
 
 ```csv
 run,method,k,seed,selected_step,exact_n,denominator,accuracy_pct,ci_lo_pct,ci_hi_pct,paired_delta_pp,delta_ci_lo_pp,delta_ci_hi_pp,manifest_sha256,source
 base,base,,0,,625,1319,47.38,44.73,50.11,,,,07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2,part1_team_evidence_baron_fred_harvey_20260616.md
+R-baseline-grpo-k2-spamnet31-s0-20260617_183846,GRPO,2,0,500,656,1319,49.73,47.01,52.39,2.35,-0.30,5.00,07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2,part1_team_evidence_baron_fred_harvey_20260616.md
+R-baseline-grpo-k2-spamnet31-s0-20260617_183846,GRPO,2,0,3364,218,1319,16.53,14.56,18.50,-30.86,-34.04,-27.82,07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2,part1_team_evidence_baron_fred_harvey_20260616.md
 R7-rloo-k2-det-harvey-full-s0,RLOO,2,0,500,562,1319,42.61,39.95,45.26,-4.78,-7.66,-1.82,07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2,part1_team_evidence_baron_fred_harvey_20260616.md
 R7-rloo-k2-det-harvey-full-s0,RLOO,2,0,3364,59,1319,4.47,3.34,5.61,-42.91,-45.72,-40.03,07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2,part1_team_evidence_baron_fred_harvey_20260616.md
 H-grpo-k4-full-s0-20260614,GRPO,4,0,2750,682,1319,51.71,49.05,54.36,4.32,1.36,7.20,07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2,part1_team_evidence_baron_fred_harvey_20260616.md
@@ -87,6 +94,8 @@ owner,run,method,k,seed,checkpoint_type,step,exact_n,partial_n,format_n,empty_n,
 Baron,base_greedy_seed0,base,,0,base,,31,31,1,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,internal base reference
 Baron,R1-grpo-full-s0,GRPO,2,0,best_retained,2000,24,26,28,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,K2 GRPO negative/best
 Baron,R1-grpo-full-s0,GRPO,2,0,final,3364,12,12,23,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,K2 GRPO final degradation
+Harvey,R-baseline-grpo-k2-spamnet31-s0-20260617_183846,GRPO,2,0,best_retained,500,30,32,50,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,deterministic K2 GRPO rerun selected checkpoint
+Harvey,R-baseline-grpo-k2-spamnet31-s0-20260617_183846,GRPO,2,0,final,3364,12,12,23,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,deterministic K2 GRPO rerun final degradation
 Baron,R3-rloo-full-s0,RLOO,2,0,best_retained,2500,6,7,16,45,64,part1_team_evidence_baron_fred_harvey_20260616.md,K2 RLOO collapse/best
 Baron,R3-rloo-full-s0,RLOO,2,0,final,3364,1,1,5,58,64,part1_team_evidence_baron_fred_harvey_20260616.md,K2 RLOO final empty collapse
 Harvey,R7-rloo-k2-det-harvey-full-s0,RLOO,2,0,best_retained,500,30,31,53,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,deterministic RLOO K2 early checkpoint
@@ -99,6 +108,8 @@ Fred,R8-hard-medium-grpo-k8,GRPO hard-medium,8,0,final,3452,30,32,60,0,64,part1_
 Baron,B-grpo-k8-rewardrebalance-s0-20260614,GRPO-reweight,8,0,best_retained,500,34,34,49,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,n64 screening reward-rebalance best (fixed n64 manifest)
 Baron,B-grpo-k8-rewardrebalance-s0-20260614,GRPO-reweight,8,0,final,3364,32,32,45,0,64,part1_team_evidence_baron_fred_harvey_20260616.md,n64 screening reward-rebalance final (fixed n64 manifest)
 Baron,base_full,base,,0,base,,625,,,,1319,part1_team_evidence_baron_fred_harvey_20260616.md,full-test base reference 47.38pct CI 44.73-50.11 (fixed full manifest hash 07f0f0fc)
+Harvey,R-baseline-grpo-k2-spamnet31-s0-20260617_183846,GRPO,2,0,best_retained,500,656,688,1038,0,1319,part1_team_evidence_baron_fred_harvey_20260616.md,full-test deterministic K2 GRPO selected +2.35pp CI crosses zero
+Harvey,R-baseline-grpo-k2-spamnet31-s0-20260617_183846,GRPO,2,0,final,3364,218,240,469,0,1319,part1_team_evidence_baron_fred_harvey_20260616.md,full-test deterministic K2 GRPO final -30.86pp vs base
 Baron,R5-grpo-k8-full-s0,GRPO,8,0,best_retained,3250,740,,,,1319,part1_team_evidence_baron_fred_harvey_20260616.md,full-test R5 56.10pct CI 53.37-58.83 paired +8.72pp CI +5.99-+11.37
 Baron,R5-grpo-k8-full-s0,GRPO,8,0,final,3364,740,,,,1319,part1_team_evidence_baron_fred_harvey_20260616.md,full-test R5 final 56.10pct paired +8.72pp
 Baron,B-grpo-k8-rewardrebalance-s0-20260614,GRPO-reweight,8,0,best_retained,500,704,,,,1319,part1_team_evidence_baron_fred_harvey_20260616.md,full-test reward-rebalance 53.37pct CI 50.72-56.10 paired +5.99pp CI +3.26-+8.49
