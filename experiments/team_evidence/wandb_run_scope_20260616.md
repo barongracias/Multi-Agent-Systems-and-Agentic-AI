@@ -1,4 +1,4 @@
-# W&B Run Scope - 2026-06-16
+# W&B Run Scope - verified 2026-06-19
 
 Purpose: report-facing scope record for the W&B project used in Part I. This file mirrors the coverage table in `part1_team_evidence_baron_fred_harvey_20260616.md` so each known W&B run is classified as included, supporting-only, debug, failed, superseded, or excluded with a reason. Accuracy claims are sourced from `results/*.csv`; W&B is used for run status, step and runtime provenance.
 
@@ -30,6 +30,8 @@ Project: `barongracias-university-of-cambridge/agentic-ai-coursework`.
 | `H-grpo-k16-smoke50-s0-20260614` | killed | 0 | 0h02m17s | Failed smoke attempt. |
 | `H-grpo-k16-smoke50-s0-20260614-r2` | finished | 50 | 0h11m14s | Debug only. |
 | `H-grpo-k16-cap2500-s0-20260614-r2` | failed | 678 | 2h08m27s | Included only as capped/last-good step-500 result. |
-| `R-baseline-grpo-k2-spamnet31-s0-20260617_183846` | not re-queried | 3364 | n/a | Included as deterministic GRPO K=2 baseline full-test rerun; accuracy comes from committed per-prompt eval evidence, not W&B alone. |
+| `D1-grpo-debug-spamnet31-s0-20260617_180323` | crashed | n/a | 0h00m00s | Failed debug launch; no accuracy evidence. |
+| `D1-grpo-debug-spamnet31-s0-20260617_180414` | finished | 50 | 0h06m14s | Debug only. |
+| `R-baseline-grpo-k2-spamnet31-s0-20260617_183846` | finished | 3364 | 4h12m39s | Included as deterministic GRPO K=2 baseline full-test rerun; accuracy comes from committed per-prompt eval evidence, not W&B alone. |
 
-The project was not re-queried as part of this file; the table records the final consolidated run scope used by the submission report.
+The project was re-queried on 2026-06-19; all 27 runs then visible in W&B are classified above. Accuracy claims remain sourced from committed per-prompt evaluation evidence rather than W&B summaries alone.
