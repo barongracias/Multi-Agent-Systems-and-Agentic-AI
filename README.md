@@ -17,3 +17,12 @@ This repository is for the Multi-Agent Systems and Agentic AI practical examinat
 - `results/`: processed run artefacts, figures, and tables used by the report.
 - `data/`: local data/cache notes only; avoid committing large downloaded datasets unless required.
 - `part2/`: notes and diagrams for the adaptive-planning study.
+
+## AI/LLM usage
+
+I have used Codex (ChatGPT) and Claude Code to support me across this work, primarily in the following areas:
+
+- Providing advice and usage support for libraries such as Tunix, JAX and `tqdm`.
+- Generating boilerplate code for plotting, testing and scripting.
+- Managing and assigning collaborative tasks with my teammates.
+- Reviewing and auditing project structure for completeness, consistency, accuracy and best practices in software engineering.

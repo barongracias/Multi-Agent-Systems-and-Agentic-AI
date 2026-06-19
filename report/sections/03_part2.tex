@@ -25,6 +25,8 @@ The implementation files are in \code{cmbagent\_lg/adaptive\_planning/}: \code{g
                   inner sep=5pt, text width=0.86\linewidth, font=\scriptsize},
     lbl/.style={font=\scriptsize, align=center, inner sep=1.5pt, fill=white},
     flow/.style={->, semithick, draw=black!78},
+    badge/.style={circle, draw=red!65!black, fill=red!8, text=red!75!black,
+                  font=\scriptsize\bfseries, inner sep=1pt, minimum size=5.2mm},
   ]
   % ---- nodes (main vertical control-flow column; verified graph.py:31-50) ----
   \node[term] (start) {START};
@@ -65,6 +67,10 @@ The implementation files are in \code{cmbagent\_lg/adaptive\_planning/}: \code{g
       |- (exec.east);
   \draw[flow] (r2.east) -- node[lbl,below]{else:\\continue} ++(3.2,0)
       |- (exec.south east);
+  % ---- local critique points matching P1--P3 below ----
+  \node[badge, right=6mm of replan.east] {P1};
+  \node[badge, left=5mm of r1.west, yshift=-7mm] {P2};
+  \node[badge, right=6mm of merge.east] {P3};
   % ---- full state + conventions legend ----
   \node[state, below=14mm of r2.south] (st)
     {\textbf{Graph state \code{AdaptivePlanState}:} read/written by every node:
@@ -75,7 +81,7 @@ The implementation files are in \code{cmbagent\_lg/adaptive\_planning/}: \code{g
      \emph{Conventions:} solid arrow $=$ control flow;\quad dashed $=$ upstream context\,/\,data;%
      \quad $\Diamond$ $=$ conditional router (branches evaluated in priority order $1\!\to\!4$).};
   \end{tikzpicture}
-  \caption{Adaptive-planning workflow for the studied \code{cmbagent\_lg} commit. Completed steps remain fixed; only the unrun tail is rewritten.}
+  \caption{Adaptive-planning workflow for the studied \code{cmbagent\_lg} commit. Completed steps remain fixed; only the unrun tail is rewritten. P1--P3 mark the local critique points discussed below.}
   \label{fig:adaptive-planning-workflow}
 \end{figure}
 

@@ -360,3 +360,38 @@ If each per-token ratio is the same \(c\in(0,1)\), then
 \end{align}
 The case \(c<1\) is typical for samples drawn from the exploratory part of the mixture: adding a uniform component raises the proposal probability of tokens or responses that had low probability under \(\pi_{\mathrm{old}}\), so \(\pi_{\mathrm{old}}/\pi_{\mathrm{mix}}<1\). In sequence form, the geometric-mean per-token ratio is \(\exp[-\KL(\pi_{\mathrm{mix}}\Vert\pi_{\mathrm{old}})]<1\) whenever the proposal genuinely differs from the old policy.
 For long responses this makes the estimator effectively ignore most exploratory samples: the effective sample size \(\mathrm{ESS}=(\sum_i w_i)^2/\sum_i w_i^2\) can collapse toward one, leaving the update dominated by rare trajectories with non-negligible weights. The standard approaches reduce variance by reducing or annealing \(\alpha\), sampling from a closer proposal, clipping/truncating weights, or using per-decision or normalised importance sampling; each trades some exploratory coverage or exact unbiasedness for a more stable gradient estimate.
+
+\begin{figure}[!b]
+  \centering
+  \setlength{\abovecaptionskip}{3pt}
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.58\linewidth,
+      height=0.24\linewidth,
+      axis lines=left,
+      grid=both,
+      xlabel={response length \(T\)},
+      ylabel={ESS},
+      xmin=0, xmax=80,
+      ymin=0.8, ymax=8.2,
+      ytick={1,2,4,6,8},
+      legend style={draw=none, fill=white, font=\scriptsize, at={(0.98,0.98)}, anchor=north east},
+      label style={font=\small},
+      tick label style={font=\scriptsize},
+      tick align=outside,
+    ]
+      \addplot[blue, very thick, domain=0:80, samples=161]
+        {((1 + 7*(0.95^x))^2)/(1 + 7*(0.95^(2*x)))};
+      \addlegendentry{\(c=0.95\)}
+      \addplot[teal!70!black, very thick, dashed, domain=0:80, samples=161]
+        {((1 + 7*(0.90^x))^2)/(1 + 7*(0.90^(2*x)))};
+      \addlegendentry{\(c=0.90\)}
+      \addplot[red!70!black, very thick, dotted, domain=0:80, samples=161]
+        {((1 + 7*(0.80^x))^2)/(1 + 7*(0.80^(2*x)))};
+      \addlegendentry{\(c=0.80\)}
+      \addplot[black!45, dashed, domain=0:80, samples=2] {1};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Toy \(K=8\) effective-sample-size collapse with weights \((1,c^T,\ldots,c^T)\): \(\mathrm{ESS}=(1+7c^T)^2/(1+7c^{2T})\).}
+  \label{fig:q3-ess-collapse}
+\end{figure}

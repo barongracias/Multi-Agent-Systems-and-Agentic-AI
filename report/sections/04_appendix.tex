@@ -1,3 +1,20 @@
 \section{Appendix}
 
-Supplementary run notes and diagnostic summaries are kept under the repository's \code{experiments/} directory. The current cross-team evidence register is in \code{experiments/team\_evidence/}. It records which runs are report-ready, which are context only, and which should not be used as accuracy evidence. No additional claims are made here.
+Supplementary run notes and diagnostic summaries are kept under the repository's \code{experiments/} directory. The current cross-team evidence register is in \code{experiments/team\_evidence/}. It records which runs are report-ready, which are context only, and which should not be used as accuracy evidence. No additional empirical claims are made here.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{figures/i3_fulltest_delta_forest.png}
+  \caption{Supplementary forest plot for the full-test paired deltas in Table~\ref{tab:fulltest-results}. The plot uses every non-base row in \code{results/part1\_full\_test\_results\_20260615.csv}; labels on the right give exact-match counts out of \(1319\).}
+  \label{fig:appendix-fulltest-forest}
+\end{figure}
+
+\subsection*{AI/LLM usage}
+I have used Codex (ChatGPT) and Claude Code to support me across this work, primarily in the following areas:
+
+\begin{itemize}
+  \item Providing advice and usage support for libraries such as Tunix, JAX and \code{tqdm}.
+  \item Generating boilerplate code for plotting, testing and scripting.
+  \item Managing and assigning collaborative tasks with my teammates.
+  \item Reviewing and auditing project structure for completeness, consistency, accuracy and best practices in software engineering.
+\end{itemize}
