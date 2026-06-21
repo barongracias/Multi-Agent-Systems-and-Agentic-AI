@@ -16,7 +16,11 @@ Individual submission for the practical examination. The brief is `agentic_cours
 Part I training code, full training/evaluation logs, and per-prompt evaluations live on the
 `tpu-2026` branch of this repository, linked from the report.
 
-## AI assistance
+## AI/LLM usage
 
-I used ChatGPT (Codex) and Claude Code for library and usage help, plotting and scripting
-boilerplate, and reviewing project structure. I remain responsible for all submitted work.
+I have used Codex (ChatGPT) and Claude Code to support me across this work, primarily in the following areas:
+
+- Providing advice and usage support for libraries such as Tunix, JAX and `tqdm`.
+- Generating boilerplate code for plotting, testing and scripting.
+- Helping organise shared task lists and experiment hand-offs.
+- Reviewing and auditing project structure for completeness, consistency, accuracy and best practices in software engineering.
