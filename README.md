@@ -1,28 +1,22 @@
-# Multi-Agent Systems and Agentic AI Coursework
+# Multi-Agent Systems and Agentic AI — Coursework
 
-This repository is for the Multi-Agent Systems and Agentic AI practical examination. The authoritative assignment brief is `agentic_coursework.pdf`.
+Individual submission for the practical examination. The brief is `agentic_coursework.pdf`.
 
-## Scope
+- **Part I** — reproduce, understand, and improve the GRPO finetuning baseline
+  (`gemma-3-1b-it` on GSM8K), plus the individual theory questions.
+- **Part II** — diagram and critique the frozen `cmbagent_lg` adaptive-planning branch.
 
-- Part I: reproduce, understand, and attempt a principled improvement to the GRPO finetuning baseline for `google/gemma-3-1b-it` on GSM8K, then answer the individual GRPO theory questions.
-- Part II: read, diagram, critique, and propose improvements to the frozen `cmbagent_lg` adaptive-planning implementation.
+## Layout
 
-## Repository Layout
+- `report/` — LaTeX source and the submitted `main.pdf`.
+- `results/` — per-run CSVs (accuracy, bootstrap CIs, training scalars) used by the report.
+- `experiments/` — run metadata, with the consolidated cross-team provenance in `team_evidence/`.
+- `logs/wandb/` — links to the W&B runs.
 
-- `agentic_coursework.pdf`: assignment brief and source of truth for requirements.
-- `report/`: LaTeX report source and generated PDF. Tracked for submission; only LaTeX build artefacts are ignored (see `report/.gitignore`).
-- `external/`: ignored local checkouts of external sources. Current local checkouts are `tpu-2026` on `main`, `cmbagent_lg` on `adaptive-planning`, and `tunix` at the inspected git HEAD used for Tunix source references.
-- `experiments/`: run metadata, runbooks, comparison notes, controlled experiment manifests, and evidence plans.
-- `logs/`: training, evaluation, and W&B/TensorBoard/JSONL logs or links to accessible logs.
-- `results/`: processed run artefacts, figures, and tables used by the report.
-- `data/`: local data/cache notes only; avoid committing large downloaded datasets unless required.
-- `part2/`: notes and diagrams for the adaptive-planning study.
+Part I training code, full training/evaluation logs, and per-prompt evaluations live on the
+`tpu-2026` branch of this repository, linked from the report.
 
-## AI/LLM usage
+## AI assistance
 
-I have used Codex (ChatGPT) and Claude Code to support me across this work, primarily in the following areas:
-
-- Providing advice and usage support for libraries such as Tunix, JAX and `tqdm`.
-- Generating boilerplate code for plotting, testing and scripting.
-- Helping organise shared task lists and experiment hand-offs.
-- Reviewing and auditing project structure for completeness, consistency, accuracy and best practices in software engineering.
+I used ChatGPT (Codex) and Claude Code for library and usage help, plotting and scripting
+boilerplate, and reviewing project structure. I remain responsible for all submitted work.
