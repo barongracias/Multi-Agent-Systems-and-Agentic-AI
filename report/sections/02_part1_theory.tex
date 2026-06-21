@@ -333,16 +333,16 @@ If each per-token ratio is the same \(c\in(0,1)\), then
   \quad\text{exponentially fast.}
   \label{eq:q3-weight-collapse}
 \end{align}
-The case \(c<1\) is typical for samples drawn from the exploratory part of the mixture: adding a uniform component raises the proposal probability of tokens or responses that had low probability under \(\pi_{\mathrm{old}}\), so \(\pi_{\mathrm{old}}/\pi_{\mathrm{mix}}<1\). In sequence form, the geometric-mean per-token ratio is \(\exp[-\KL(\pi_{\mathrm{mix}}\Vert\pi_{\mathrm{old}})]<1\) whenever the proposal genuinely differs from the old policy.
+The case \(c<1\) is typical for samples drawn from the exploratory part of the mixture: adding a uniform component raises the proposal probability of tokens or responses that had low probability under \(\pi_{\mathrm{old}}\), so \(\pi_{\mathrm{old}}/\pi_{\mathrm{mix}}<1\). For \(a_t\sim\pi_{\mathrm{mix}}(\cdot\mid h_t)\), the conditional expected per-token log-ratio is \(\mathbb{E}[\log(\pi_{\mathrm{old}}(a_t\mid h_t)/\pi_{\mathrm{mix}}(a_t\mid h_t))\mid h_t]=-\KL(\pi_{\mathrm{mix}}(\cdot\mid h_t)\Vert\pi_{\mathrm{old}}(\cdot\mid h_t))\). Under the usual long-sequence averaging conditions, the geometric-mean ratio therefore tends below one when the policies differ.
 Under the toy assumption, every ordinary-IS gradient term is multiplied by \(c^T\), so the realised update vanishes for long responses: this is the weight collapse named in the question. If every group weight shrinks by the same factor, the normalised ESS remains \(K\), so this is not yet ESS collapse. In realistic sequences, ratios differ across tokens and trajectories. One on-policy-like trajectory with weight near one can then dominate \(K-1\) exploratory trajectories with weights \(c^T\), as Figure~\ref{fig:q3-ess-collapse} illustrates. The Kish effective sample size \(\mathrm{ESS}=(\sum_i w_i)^2/\sum_i w_i^2\) can additionally collapse towards one. One remedy is self-normalised importance sampling: set \(\bar w_i=w_i/\sum_jw_j\) and \(\hat g_{\mathrm{SNIS}}=\sum_i\bar w_i\nabla_\theta\log\pi_\theta(a_i\mid q)\tilde A_i\). A shared \(c^T\) factor then cancels, but the estimator is biased at finite \(K\) and cannot recover information once unequal weights drive ESS near one. Annealing \(\alpha\) reduces that dispersion at the cost of exploratory coverage.
 
-\begin{figure}[!b]
+\begin{figure}[!ht]
   \centering
   \setlength{\abovecaptionskip}{3pt}
   \begin{tikzpicture}
     \begin{axis}[
-      width=0.58\linewidth,
-      height=0.24\linewidth,
+      width=0.78\linewidth,
+      height=0.31\linewidth,
       axis lines=left,
       grid=both,
       xlabel={response length \(T\)},

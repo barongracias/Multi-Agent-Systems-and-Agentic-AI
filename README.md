@@ -24,5 +24,5 @@ I have used Codex (ChatGPT) and Claude Code to support me across this work, prim
 
 - Providing advice and usage support for libraries such as Tunix, JAX and `tqdm`.
 - Generating boilerplate code for plotting, testing and scripting.
-- Managing and assigning collaborative tasks with my teammates.
+- Helping organise shared task lists and experiment hand-offs.
 - Reviewing and auditing project structure for completeness, consistency, accuracy and best practices in software engineering.
