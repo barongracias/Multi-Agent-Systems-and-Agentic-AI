@@ -9,7 +9,8 @@ Purpose: single report-facing provenance file for the Part I practical experimen
 - Scalar figure source: `results/part1_scalar_curves_20260615.csv` and `results/part1_screening_diagnostics_20260615.csv`.
 - Full-test manifest: `07f0f0fc10580dee941b6f921a3986854a8b0b74529d9bb952662d5daaea6bb2`, n=1319.
 - Screening n=64 manifest caveat: Baron's harvested R1/R3/R5/D4 n=64 rows are a seed-0 draw and must not be pooled with fixed-manifest paired tests.
-- Harvey deterministic baseline rerun source: `tpu-2026` evidence directory `experiments/evidence/R-baseline-grpo-k2-spamnet31-s0-20260617_183846/`, fetched from `origin/harvey-grpo-k8-rerun` at `cd1d0e7`.
+- Harvey deterministic baseline rerun source: the GitLab `tpu-2026` evidence directory `experiments/evidence/R-baseline-grpo-k2-spamnet31-s0-20260617_183846/`, imported at `2248025`. Its metadata records launch commit `7a77bce`; the imported snapshot came from teammate branch commit `cd1d0e7`. Those branch-only commits are not exposed as GitLab refs, but their training and evaluation scripts match the GitLab-reachable shared deterministic commit `57c6409`; the added manifest builder, metadata and evaluation artefacts are committed under `tpu-2026`.
+- Harvey's deterministic RLOO metadata similarly records branch-only launch commits `71aab87` (K=2) and `e3d69a1` (K=8). Their training and evaluation scripts also match `57c6409`, and their complete metadata and per-prompt evaluation evidence are committed under `experiments/evidence/R7-rloo-k2-det-harvey-full-s0-20260611_102009/` and `experiments/evidence/R7-rloo-k8-det-harvey-full-s0-20260611_105132/` on GitLab `tpu-2026`.
 
 ## Headline Full-Test Results
 
