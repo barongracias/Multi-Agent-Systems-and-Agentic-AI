@@ -73,7 +73,7 @@ The implementation files are in \code{cmbagent\_lg/adaptive\_planning/}: \code{g
   \node[badge, right=6mm of merge.east] {P3};
   % ---- full state + conventions legend ----
   \node[state, below=14mm of r2.south] (st)
-    {\textbf{Graph state \code{AdaptivePlanState}:} read/written by every node:
+    {\textbf{Graph state \code{AdaptivePlanState}:} threaded through the graph; nodes selectively access:
      \code{plan} (completed prefix fixed, tail mutable), \code{work\_dir}, \code{step\_index},
      \code{step\_summaries}, \code{step\_outcomes} (holds \code{fulfilled}),
      \code{adaptive\_review} (gates \code{route\_after\_review}), \code{new\_tail},
@@ -113,8 +113,8 @@ The adaptive replanner prompt omits \code{maximum\_number\_of\_steps\_in\_plan},
 This creates both over-adaptation and under-reporting risks. Without a step budget or recommendation validation, the replanner can repeatedly rewrite the tail or return an oversized plan. An empty tail can also reach \code{END} without an explicit truncation flag, making success and failure accounting ambiguous.
 
 \paragraph{P4: The control loop has asymmetric context, no revision budget, and unconditional reviews.}
-The gate is a single LLM boolean, \code{needs\_adaptation} (\code{schemas.py}; \code{nodes.py:147--149}), with no objective acceptance criterion beyond a soft prompt (\code{prompts.py:18--20}). Its context is asymmetric: the reviewer sees only the last step (\code{prompts.py:24--34}), whereas the replanner sees \emph{all} completed summaries (\code{nodes.py:94}). The revision process has no budget because \code{adaptive\_history} is recorded but never read (\code{nodes.py:127--134}), unlike caps elsewhere (\code{context.py:34,76}). Reviews are unconditional (\code{graph.py:38}), so the verdict is discarded after a final or failed step. On the unsupported-agent path, the reviewer also reads a \emph{desynchronised} summary and outcome because \code{step\_outcomes} is appended without \code{step\_summaries} (\code{deep\_research/nodes.py:199--202}).
-The loop can therefore waste review latency, revise without a budget, and decide from incomplete or asymmetric context. Although the unsupported-agent desynchronisation is an edge case, it exposes the limits of a single boolean gate in this graph.
+The gate is a single LLM boolean, \code{needs\_adaptation} (\code{schemas.py}; \code{nodes.py:147--149}), with no objective acceptance criterion beyond a soft prompt (\code{prompts.py:18--20}). Its context is asymmetric: the reviewer sees only the last step (\code{prompts.py:24--34}), whereas the replanner sees \emph{all} completed summaries (\code{nodes.py:94}). Neither receives the workspace manifest or artefact contents, although \code{execute\_step} supplies a manifest to the executor (\code{deep\_research/nodes.py:172--175}). The revision process has no budget because \code{adaptive\_history} is recorded but never read (\code{nodes.py:127--134}), unlike caps elsewhere (\code{context.py:34,76}). Reviews are unconditional (\code{graph.py:38}), so the verdict is discarded after a final or failed step.
+The loop can therefore waste review latency, revise without a budget, and decide from incomplete, asymmetric, or stale dependency context.
 
 \subsection{II.3 Proposed Improvements}
 
@@ -128,6 +128,6 @@ Route a non-\code{fulfilled} outcome to a bounded repair node instead of \code{E
 Pass \code{maximum\_number\_of\_steps\_in\_plan} into the replanner prompt. Validate \code{new\_tail}: require recommendations when adapting, and make an empty tail an explicit \code{task\_complete} verdict. Add monotonic \code{executions\_used}, increment it on every \code{execute\_step}, never reset it during replanning, and route explicitly to \code{budget\_exhausted} at the global cap. Cost: validation or a strict cap can reject a legitimate late completion.
 
 \paragraph{For P4: align context, cap revisions, and skip unused reviews.}
-Give the reviewer the same completed-history context as the replanner. Replace the bare boolean with a structured acceptance signal that identifies which remaining step is invalidated. After each accepted merge, increment monotonic \code{revisions\_used} and enforce its cap. Skip review after failed or exhausted steps, and fix the summary/outcome desynchronisation. Cost: larger prompts and stricter caps can suppress a useful late revision.
+Give the reviewer and replanner the same completed-history context and a bounded workspace manifest. Replace the bare boolean with a structured acceptance signal that identifies which remaining step or dependency is invalidated. Add optional \code{requires}/\code{produces} fields to \code{Step}, then validate agent names, non-empty and budgeted tails, and declared dependencies before merging. After each accepted merge, increment monotonic \code{revisions\_used} and enforce its cap. Skip review after failed or exhausted steps. Cost: larger prompts and stricter schemas or caps can suppress a useful late revision or reject a valid implicit dependency.
 The revised graph should expose explicit budgets and completion/failure states rather than rely on implicit router fall-throughs.
 \endgroup

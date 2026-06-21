@@ -145,37 +145,6 @@ Under the variance-ratio definition this is a zero-variance direction rather tha
   \label{fig:k2-grpo-rloo-advantage}
 \end{figure}
 
-\begin{figure}[tbp]
-  \centering
-  \begin{tikzpicture}
-    \begin{axis}[
-      width=0.72\linewidth,
-      height=0.42\linewidth,
-      axis lines=left,
-      grid=both,
-      xlabel={group size \(K\)},
-      ylabel={effective samples},
-      xmin=2, xmax=16,
-      ymin=0, ymax=16,
-      xtick={2,4,6,8,10,12,14,16},
-      legend style={draw=none, fill=white, at={(0.02,0.98)}, anchor=north west},
-      tick align=outside,
-    ]
-      \addplot[blue, very thick, mark=*] coordinates {
-        (2,1) (3,2) (4,3) (5,4) (6,5) (7,6) (8,7)
-        (9,8) (10,9) (11,10) (12,11) (13,12) (14,13) (15,14) (16,15)
-      };
-      \addlegendentry{\(K_{\mathrm{eff}}=K-1\)}
-      \addplot[black!55, dashed, thick, mark=none] coordinates {
-        (2,2) (16,16)
-      };
-      \addlegendentry{ideal i.i.d. \(K\)}
-    \end{axis}
-  \end{tikzpicture}
-  \caption{In the centred-score case, the empirical group baseline costs one effective degree of freedom: \(K_{\mathrm{eff}}=K-1\). This cost is proportionally large for the baseline's \(K=2\), but becomes less important as group size grows.}
-  \label{fig:q1-keff}
-\end{figure}
-
 \subsection{Question 2: KL-Regularised Update and PPO-Style Clipping}
 
 \paragraph{(i)}
@@ -273,7 +242,22 @@ An importance-corrected estimator has the form
   \label{eq:q3-mix-estimator}
 \end{align}
 where \(\tilde A_i\) must estimate the advantage under \(\pi_{\mathrm{old}}\), not under \(\pi_{\mathrm{mix}}\).
-For the exact population version,
+For a direct finite-sample analogue of empirical GRPO, define
+\begin{align}
+  \bar r_w
+    &= \frac{\sum_{j=1}^{K} w_j r_j}{\sum_{j=1}^{K} w_j},
+  &
+  d_w
+    &= \sum_{j=1}^{K}w_j
+       - \frac{\sum_{j=1}^{K}w_j^2}{\sum_{j=1}^{K}w_j}, \notag\\
+  \hat\sigma_w^2
+    &= \frac{\sum_{j=1}^{K}w_j(r_j-\bar r_w)^2}{d_w},
+  &
+  \tilde A_i^{\mathrm{SN}}
+    &= \frac{r_i-\bar r_w}{\hat\sigma_w}.
+  \label{eq:q3-empirical-weighted-advantage}
+\end{align}
+The correction \(d_w\) reduces to \(K-1\) at equal weights, matching the empirical \code{ddof=1} convention. This self-normalised empirical baseline and random scale are generally biased at finite \(K\); their purpose here is to make the same-actions limit in (ii) explicit. For the exactly unbiased population target,
 \begin{align}
   \tilde A_i
     = \frac{r_i - V^{\pi_{\mathrm{old}}}(q)}
@@ -283,7 +267,7 @@ For the exact population version,
 where \(\sigma_{\mathrm{old}}\) is the reward standard deviation under \(\pi_{\mathrm{old}}(\cdot|q)\). This is the unbiased population target when \(V^{\pi_{\mathrm{old}}}\) and \(\sigma_{\mathrm{old}}\) are known or estimated independently of sample \(i\). In a finite GRPO-style implementation, the empirical substitute must correct both the old-policy mean and scale. The baseline paired with the \(i\)th score term should use an independent or leave-one-out estimate; exact unbiasedness after standardisation also requires a fixed or independently estimated scale, as detailed in (iii).
 
 \paragraph{(ii)}
-As \(\alpha\to0\), \(\pi_{\mathrm{mix}}\to\pi_{\mathrm{old}}\), so \(w_i\to1\), \(V^{\pi_{\mathrm{mix}}}\to V^{\pi_{\mathrm{old}}}\), and the population estimator \eqref{eq:q3-mix-estimator} reduces to the ordinary old-policy GRPO gradient form. Under the empirical weighted-baseline convention, the weighted mean and scale also reduce to the usual unweighted group mean and scale, recovering the standard GRPO normalisation.
+As \(\alpha\to0\), \(\pi_{\mathrm{mix}}\to\pi_{\mathrm{old}}\) and \(w_i\to1\) for every realised \(a_i\). On the same realised actions, \eqref{eq:q3-empirical-weighted-advantage} then gives \(\bar r_w=\bar r\), \(d_w=K-1\), and \(\hat\sigma_w=\sigma_r\). Substitution into \eqref{eq:q3-mix-estimator} therefore recovers \(\hat g_{\mathrm{GRPO}}\) exactly. The population form likewise has \(V^{\pi_{\mathrm{mix}}}\to V^{\pi_{\mathrm{old}}}\).
 
 \paragraph{(iii)}
 The mixture value is
@@ -312,16 +296,7 @@ The weights in \eqref{eq:q3-weight} correct the sampling distribution of the out
   \right].
   \label{eq:q3-unbiased-population}
 \end{align}
-The weights alone do not turn an unweighted mixture baseline into the old-policy value baseline. An exactly unbiased finite-sample baseline can use the true old-policy value, an independent estimate, or the ordinary-IS leave-one-out mean \(\hat V^{\mathrm{IS}}_{-i}=(K-1)^{-1}\sum_{j\ne i}w_jr_j\). The leave-one-out mean is independent of \(a_i\). Exact unbiasedness after standardisation also requires a fixed or independently estimated scale. A~common practical estimate is the self-normalised baseline
-\begin{align}
-  \bar r_w
-    = \frac{\sum_{j=1}^{K} w_j r_j}{\sum_{j=1}^{K} w_j},
-  \qquad
-  \tilde A_i
-    = \frac{r_i-\bar r_w}{\hat\sigma_w},
-  \label{eq:q3-weighted-advantage}
-\end{align}
-with an analogous weighted scale \(\hat\sigma_w\), but this is consistent rather than exactly unbiased at finite \(K\).
+The weights alone do not turn an unweighted mixture baseline into the old-policy value baseline. An exactly unbiased finite-sample baseline can use the true old-policy value, an independent estimate, or the ordinary-IS leave-one-out mean \(\hat V^{\mathrm{IS}}_{-i}=(K-1)^{-1}\sum_{j\ne i}w_jr_j\). The leave-one-out mean is independent of \(a_i\). Exact unbiasedness after standardisation also requires a fixed or independently estimated scale. The self-normalised construction in \eqref{eq:q3-empirical-weighted-advantage} is often more stable, but it is consistent rather than exactly unbiased at finite \(K\) because its baseline and scale are estimated from the same group.
 
 \paragraph{(iv)}
 For the reward alone,
@@ -359,7 +334,7 @@ If each per-token ratio is the same \(c\in(0,1)\), then
   \label{eq:q3-weight-collapse}
 \end{align}
 The case \(c<1\) is typical for samples drawn from the exploratory part of the mixture: adding a uniform component raises the proposal probability of tokens or responses that had low probability under \(\pi_{\mathrm{old}}\), so \(\pi_{\mathrm{old}}/\pi_{\mathrm{mix}}<1\). In sequence form, the geometric-mean per-token ratio is \(\exp[-\KL(\pi_{\mathrm{mix}}\Vert\pi_{\mathrm{old}})]<1\) whenever the proposal genuinely differs from the old policy.
-Equal shrinkage of every group weight would leave normalised ESS unchanged. Collapse requires heterogeneous weights, such as one on-policy-like trajectory with weight near one and \(K-1\) exploratory trajectories with weights \(c^T\), as Figure~\ref{fig:q3-ess-collapse} illustrates. For long responses, the estimator can then effectively ignore most exploratory samples. The effective sample size \(\mathrm{ESS}=(\sum_i w_i)^2/\sum_i w_i^2\) can collapse towards one, leaving the update dominated by rare trajectories with non-negligible weights. One remedy is self-normalised importance sampling: set \(\bar w_i=w_i/\sum_jw_j\) and \(\hat g_{\mathrm{SNIS}}=\sum_i\bar w_i\nabla_\theta\log\pi_\theta(a_i\mid q)\tilde A_i\). A shared \(c^T\) factor then cancels, but the estimator is biased at finite \(K\) and cannot recover information once unequal weights drive ESS near one. Annealing \(\alpha\) reduces that dispersion at the cost of exploratory coverage.
+Under the toy assumption, every ordinary-IS gradient term is multiplied by \(c^T\), so the realised update vanishes for long responses: this is the weight collapse named in the question. If every group weight shrinks by the same factor, the normalised ESS remains \(K\), so this is not yet ESS collapse. In realistic sequences, ratios differ across tokens and trajectories. One on-policy-like trajectory with weight near one can then dominate \(K-1\) exploratory trajectories with weights \(c^T\), as Figure~\ref{fig:q3-ess-collapse} illustrates. The Kish effective sample size \(\mathrm{ESS}=(\sum_i w_i)^2/\sum_i w_i^2\) can additionally collapse towards one. One remedy is self-normalised importance sampling: set \(\bar w_i=w_i/\sum_jw_j\) and \(\hat g_{\mathrm{SNIS}}=\sum_i\bar w_i\nabla_\theta\log\pi_\theta(a_i\mid q)\tilde A_i\). A shared \(c^T\) factor then cancels, but the estimator is biased at finite \(K\) and cannot recover information once unequal weights drive ESS near one. Annealing \(\alpha\) reduces that dispersion at the cost of exploratory coverage.
 
 \begin{figure}[!b]
   \centering
